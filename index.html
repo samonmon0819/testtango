@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TOEIC単語990 (究極検索・ヒント版)</title>
+<style>
+  :root { --primary: #2563eb; --accent: #f59e0b; --bg: #f8fafc; --card: #ffffff; --wrong: #ef4444; --correct: #10b981; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: #1e293b; margin: 0; padding: 20px; display: flex; justify-content: center; min-height: 100vh; }
+  .container { width: 100%; max-width: 600px; background: var(--card); padding: 24px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); position: relative; overflow: hidden; }
+  
+  h1 { text-align: center; color: var(--primary); font-size: 1.8rem; margin-bottom: 10px; font-weight: 800; letter-spacing: -0.5px; }
+  .subtitle { text-align: center; color: #64748b; font-size: 0.85rem; margin-bottom: 25px; }
+
+  /* Buttons */
+  .btn { display: block; width: 100%; padding: 16px; margin: 10px 0; background: white; border: 2px solid #e2e8f0; border-radius: 12px; cursor: pointer; font-size: 1rem; text-align: left; transition: all 0.2s; color: #334155; font-weight: 600; }
+  .btn:hover { border-color: var(--primary); background: #eff6ff; transform: translateY(-1px); }
+  .btn.correct { background: #d1fae5; border-color: var(--correct); color: #065f46; }
+  .btn.wrong { background: #fee2e2; border-color: var(--wrong); color: #991b1b; }
+  .btn:disabled { cursor: default; transform: none; }
+
+  .nav-btn { background: var(--primary); color: white; border: none; text-align: center; font-weight: bold; margin-top: 20px; padding: 14px; border-radius: 12px; cursor: pointer; width: 100%; font-size: 1rem; box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2); transition: 0.2s; }
+  .nav-btn:hover { background: #1d4ed8; transform: translateY(-1px); box-shadow: 0 6px 8px -1px rgba(37, 99, 235, 0.3); }
+
+  /* Menu Grid */
+  .menu-grid { display: grid; gap: 12px; margin-top: 15px; }
+  .menu-btn { background: white; border: 1px solid #e2e8f0; padding: 18px; border-radius: 14px; cursor: pointer; text-align: center; transition: 0.2s; position: relative; overflow: hidden; }
+  .menu-btn:hover { border-color: var(--primary); background: #f8fafc; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+  .menu-title { display: block; font-weight: 800; font-size: 1.1rem; color: var(--primary); margin-bottom: 4px; }
+  .menu-desc { font-size: 0.85rem; color: #64748b; }
+
+  /* Hint UI */
+  .hint-section { margin: 20px 0; text-align: center; min-height: 50px; }
+  .hint-toggle { background: #fffbeb; color: #b45309; border: 2px solid #fcd34d; padding: 8px 20px; border-radius: 30px; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-size: 0.9rem; transition: 0.2s; }
+  .hint-toggle:hover { background: #fef3c7; transform: scale(1.05); }
+  .hint-content { display: none; background: #fffbeb; padding: 16px; border-radius: 12px; border: 2px dashed #fcd34d; margin-top: 10px; color: #78350f; font-size: 0.95rem; line-height: 1.7; text-align: left; animation: fadeIn 0.3s; }
+  .hint-highlight { color: #d97706; font-weight: bold; }
+
+  /* Weak Box */
+  .weak-box { background: #fef2f2; border: 2px solid #fecaca; padding: 20px; border-radius: 16px; text-align: center; margin-bottom: 24px; }
+  .weak-title { color: #991b1b; font-weight: bold; font-size: 0.9rem; letter-spacing: 0.5px; text-transform: uppercase; }
+  .weak-count { font-size: 3rem; font-weight: 900; color: #dc2626; display: block; margin: 5px 0 15px 0; line-height: 1; }
+  .weak-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  
+  /* Search UI */
+  .search-container { position: sticky; top: 0; background: var(--card); padding: 10px 0; z-index: 10; border-bottom: 1px solid #f1f5f9; }
+  .search-input { width: 100%; padding: 14px; border: 2px solid #e2e8f0; border-radius: 10px; font-size: 1rem; box-sizing: border-box; transition: 0.2s; outline: none; }
+  .search-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); }
+
+  /* Screens */
+  .hidden { display: none !important; }
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; color: #64748b; font-size: 0.9rem; font-weight: 600; }
+  
+  .word-area { text-align: center; margin: 40px 0; }
+  .word-id { font-size: 0.9rem; color: #94a3b8; letter-spacing: 1px; margin-bottom: 8px; display: block; }
+  .word-en { font-size: 3rem; font-weight: 800; color: #1e293b; letter-spacing: -1px; line-height: 1.1; }
+
+  .feedback { display: none; margin-top: 20px; padding: 20px; background: #f8fafc; border-radius: 14px; border: 1px solid #e2e8f0; text-align: center; animation: slideUp 0.3s; }
+  .feedback-msg { font-weight: 900; font-size: 1.4rem; margin-bottom: 10px; }
+  .feedback-info { background: white; padding: 12px; border-radius: 10px; border: 1px solid #e2e8f0; margin-bottom: 15px; text-align: left; }
+  .feedback-label { font-size: 0.8rem; color: #94a3b8; font-weight: bold; margin-bottom: 4px; }
+  .feedback-text { color: #334155; font-size: 1rem; font-weight: 600; }
+
+  .list-container { max-height: 70vh; overflow-y: auto; text-align: left; scroll-behavior: smooth; }
+  .list-item { padding: 16px; border-bottom: 1px solid #e2e8f0; animation: fadeIn 0.2s; }
+  .list-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+  .list-en { font-weight: 800; color: #1e293b; font-size: 1.1rem; }
+  .list-id { font-size: 0.8rem; color: #94a3b8; }
+  .list-jp { color: #475569; font-weight: 600; margin-bottom: 8px; }
+  .list-hint { font-size: 0.9rem; color: #b45309; background: #fffbeb; padding: 8px 12px; border-radius: 8px; display: inline-block; line-height: 1.5; border: 1px solid #fef3c7; }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes slideUp { from { transform: translateY(10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div id="home-screen">
+    <h1>TOEIC単語 990</h1>
+    <p class="subtitle">究極検索 & ブラッシュアップ版</p>
+    
+    <div class="weak-box">
+      <div class="weak-title">WEAK WORDS</div>
+      <span class="weak-count" id="weak-count">0</span>
+      <div class="weak-actions">
+        <button class="nav-btn" style="margin:0; background:#d97706;" onclick="startWeakMode()">🔥 苦手特訓</button>
+        <button class="nav-btn" style="margin:0; background:#475569;" onclick="showList('weak')">📖 苦手リスト</button>
+      </div>
+    </div>
+
+    <div class="menu-grid">
+      <div class="menu-btn" onclick="showSearch()" style="border-color:var(--primary); background:#eff6ff;">
+        <span class="menu-title">🔍 単語検索 & 全リスト</span>
+        <span class="menu-desc">日本語・英語どちらでも検索可能</span>
+      </div>
+      <div class="menu-btn" onclick="showLevels(10)">
+        <span class="menu-title">⚡️ サクッと10問</span>
+        <span class="menu-desc">ランダム出題で実力チェック</span>
+      </div>
+      <div class="menu-btn" onclick="showLevels(50)">
+        <span class="menu-title">📚 じっくり50問</span>
+        <span class="menu-desc">範囲指定でしっかり暗記</span>
+      </div>
+      <div class="menu-btn" onclick="startRandom()">
+        <span class="menu-title">🎲 全問ランダムテスト</span>
+        <span class="menu-desc">990語からランダム50問</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="search-screen" class="hidden">
+    <div class="header">
+      <span style="cursor:pointer; padding:5px;" onclick="goHome()">← HOME</span>
+      <span>単語辞書</span>
+    </div>
+    <div class="search-container">
+      <input type="text" id="search-input" class="search-input" placeholder="単語(apple) または 意味(リンゴ)...">
+    </div>
+    <div class="list-container" id="search-results"></div>
+  </div>
+
+  <div id="level-screen" class="hidden">
+    <div class="header"><span style="cursor:pointer;" onclick="goHome()">← HOME</span><span>コース選択</span></div>
+    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;" id="level-list"></div>
+  </div>
+
+  <div id="quiz-screen" class="hidden">
+    <div class="header">
+      <span style="cursor:pointer;" onclick="goHome()">× 中断</span>
+      <span id="progress">1 / 10</span>
+    </div>
+    
+    <div class="word-area">
+      <span class="word-id" id="q-id">No.001</span>
+      <span class="word-en" id="q-text">word</span>
+    </div>
+
+    <div class="hint-section">
+      <button class="hint-toggle" id="hint-btn" onclick="toggleHint()">💡 ヒントを見る</button>
+      <div class="hint-content" id="hint-content"></div>
+    </div>
+
+    <div id="options"></div>
+
+    <div class="feedback" id="feedback">
+      <div class="feedback-msg" id="fb-msg"></div>
+      <div class="feedback-info">
+        <div class="feedback-label">正解の意味</div>
+        <div class="feedback-text" id="fb-correct"></div>
+      </div>
+      <div class="feedback-info" style="background:#fffbeb; border-color:#fcd34d;">
+        <div class="feedback-label" style="color:#b45309;">💡 解説・ヒント</div>
+        <div class="feedback-text" id="fb-hint" style="color:#78350f; font-weight:normal; font-size:0.95rem;"></div>
+      </div>
+      <button class="nav-btn" onclick="nextQ()">次へ進む ➔</button>
+    </div>
+  </div>
+
+  <div id="result-screen" class="hidden" style="text-align:center;">
+    <h2 style="color:var(--primary); margin-top:40px;">RESULT</h2>
+    <div style="font-size:5rem; font-weight:900; color:#1e293b; line-height:1; margin:20px 0;" id="final-score">10</div>
+    <p id="result-msg" style="color:#64748b; font-size:1.1rem; margin-bottom:30px;"></p>
+    <div id="weak-msg" style="color:#d97706; font-weight:bold; background:#fffbeb; padding:15px; border-radius:10px; margin-bottom:30px;"></div>
+    <button class="nav-btn" onclick="goHome()">ホームに戻る</button>
+  </div>
+
+  <div id="list-screen" class="hidden">
+    <div class="header"><span style="cursor:pointer;" onclick="goHome()">← HOME</span><span>苦手単語帳</span></div>
+    <div class="list-container" id="list-content"></div>
+  </div>
+</div>
+
+<script>
+// --- DATA PART 1 (1-250) ---
+const dataPart1 = [
+{id:1,en:"product",jp:"製品",hint:"pro(前へ) + duct(導く) ⇒ 世の中に送り出されたもの"},
+{id:2,en:"employ",jp:"雇う",hint:"employee(従業員)の動詞形。中に(in/em)巻き込む(ploy)が原義"},
+{id:3,en:"business",jp:"会社・事業",hint:"busy(忙しい)の名詞形。忙しい状態＝仕事・商売"},
+{id:4,en:"customer",jp:"客",hint:"custom(慣習) ⇒ お店に習慣的に来る人"},
+{id:5,en:"monthly",jp:"毎月",hint:"month(月) + ly(毎〜) ⇒ 毎月の"},
+{id:6,en:"report",jp:"報告書",hint:"re(戻って) + port(運ぶ) ⇒ 情報を持ち帰って伝える"},
+{id:7,en:"schedule",jp:"予定に入れる",hint:"日本語の「スケジュール」と同じ。予定表"},
+{id:8,en:"mail",jp:"郵送する",hint:"Eメールだけでなく「郵便」全般も指します"},
+{id:9,en:"receive",jp:"受け取る",hint:"バレーのレシーブと同じ。re(受け) + ceive(取る)"},
+{id:10,en:"visitor",jp:"観光客",hint:"visit(訪問する) + or(人)"},
+{id:11,en:"design",jp:"設計する",hint:"de(下へ) + sign(印をつける) ⇒ 設計図を描く"},
+{id:12,en:"repair",jp:"修理する",hint:"re(再び) + pair(準備する) ⇒ また使えるようにする"},
+{id:13,en:"conference",jp:"会議",hint:"con(共に) + fer(運ぶ) ⇒ 意見を持ち寄る場所"},
+{id:14,en:"available",jp:"入手できる",hint:"avail(役に立つ) + able(できる) ⇒ 利用できる状態"},
+{id:15,en:"travel",jp:"旅行する",hint:"trouble(トラブル)と同語源。昔の旅は困難だったから"},
+{id:16,en:"discuss",jp:"話し合う",hint:"dis(離れて) + cuss(揺らす) ⇒ 議論を叩き交わす"},
+{id:17,en:"department",jp:"部",hint:"part(部分)に分かれたもの ⇒ 部署、売り場"},
+{id:18,en:"park",jp:"駐車する",hint:"「公園」と同じ単語。車をスペースに置くこと"},
+{id:19,en:"expect",jp:"待つ・期待する",hint:"ex(外を) + pect(見る) ⇒ 外を見て待ちわびる"},
+{id:20,en:"order",jp:"注文",hint:"レストランで「オーダー」するのと同じ"},
+{id:21,en:"busy",jp:"込んでいる",hint:"店が忙しい ＝ 客で混んでいる"},
+{id:22,en:"contact",jp:"連絡する",hint:"コンタクトレンズは「目に接触する」もの。接触＝連絡"},
+{id:23,en:"leave",jp:"出発する・残す",hint:"自分がその場を「去る」と、後ろに物が「残る」イメージ"},
+{id:24,en:"board",jp:"乗り込む",hint:"board(板) ⇒ 甲板に乗る ⇒ 搭乗する"},
+{id:25,en:"hour",jp:"営業時間",hint:"business hours(営業時間)の略"},
+{id:26,en:"line",jp:"列",hint:"LINEなどの「ライン」。線のように人が並ぶ"},
+{id:27,en:"attend",jp:"出席する",hint:"at(〜へ) + tend(足を伸ばす) ⇒ 出向く"},
+{id:28,en:"item",jp:"品物",hint:"ゲームの「アイテム」と同じ。品目"},
+{id:29,en:"home",jp:"家",hint:"家、家庭、本拠地"},
+{id:30,en:"hold",jp:"持つ・開催する",hint:"ホールディングス(持ち株会社)のホールド。掴んで維持する"},
+{id:31,en:"location",jp:"場所",hint:"local(地元の)の名詞形。位置、ロケーション"},
+{id:32,en:"open",jp:"開店する",hint:"店を開ける ＝ 開店する"},
+{id:33,en:"presentation",jp:"プレゼン",hint:"present(見せる・贈る)の名詞形"},
+{id:34,en:"fee",jp:"料金",hint:"fee(料金)。coffee(コーヒー)代のような手数料"},
+{id:35,en:"form",jp:"用紙",hint:"フォーム(形) ⇒ 記入する定型用紙"},
+{id:36,en:"project",jp:"計画",hint:"pro(前へ) + ject(投げる) ⇒ 前に映した計画"},
+{id:37,en:"system",jp:"制度",hint:"システム。体系"},
+{id:38,en:"transportation",jp:"輸送機関",hint:"trans(超えて) + port(運ぶ) ⇒ 輸送"},
+{id:39,en:"pay",jp:"支払う",hint:"ペイ(支払い)。PayPayのPay"},
+{id:40,en:"manual",jp:"説明書",hint:"manu(手)で扱う小さい本 ＝ マニュアル"},
+{id:41,en:"print",jp:"印刷する",hint:"プリントする"},
+{id:42,en:"area",jp:"地域",hint:"エリア(地域)"},
+{id:43,en:"deadline",jp:"締め切り",hint:"dead(死) + line(線) ⇒ これを超えたらアウトな線"},
+{id:44,en:"agree",jp:"賛成する",hint:"a(〜へ) + gree(喜ぶ) ⇒ 気持ちが一致する"},
+{id:45,en:"refund",jp:"返金",hint:"re(戻る) + fund(資金) ⇒ 資金が戻る"},
+{id:46,en:"service",jp:"点検",hint:"車をサービスに出す ＝ 点検・修理"},
+{id:47,en:"client",jp:"依頼人",hint:"クリニックの患者や、弁護士の依頼人"},
+{id:48,en:"note",jp:"注意する",hint:"ノート(書き留める) ⇒ 注意して見る"},
+{id:49,en:"station",jp:"駅",hint:"ステーション(駅)"},
+{id:50,en:"regular",jp:"定期的な",hint:"レギュラー(いつもの)メンバー"},
+{id:51,en:"kind",jp:"種類",hint:"a kind of ~(〜の一種)。親切な(形)という意味も"},
+{id:52,en:"head",jp:"長・率いる",hint:"頭(head) ⇒ 組織のトップ ⇒ 率いる"},
+{id:53,en:"important",jp:"重要な",hint:"import(輸入する)価値がある ⇒ 重要"},
+{id:54,en:"equipment",jp:"機器",hint:"equip(装備する) + ment(もの)"},
+{id:55,en:"ship",jp:"発送する",hint:"ship(船)で送る ⇒ 発送する"},
+{id:56,en:"arrive",jp:"届く・着く",hint:"a(〜へ) + rive(岸) ⇒ 岸に着く ⇒ 到着"},
+{id:57,en:"holiday",jp:"休暇",hint:"holy(神聖な) + day(日) ⇒ 休日"},
+{id:58,en:"prepare",jp:"準備をする",hint:"pre(前もって) + pare(整える)"},
+{id:59,en:"furniture",jp:"家具",hint:"furnish(備え付ける) + ure(もの)"},
+{id:60,en:"online",jp:"オンラインで",hint:"線(line)の上(on)でつながっている"},
+{id:61,en:"stay",jp:"泊まる",hint:"ステイ(滞在する)"},
+{id:62,en:"article",jp:"記事",hint:"art(技術)で書かれた小さいもの ⇒ 記事"},
+{id:63,en:"during",jp:"〜の間",hint:"endure(耐える)と同語源。期間中ずっと"},
+{id:64,en:"industry",jp:"産業",hint:"industrious(勤勉な)と同語源。人が働くこと"},
+{id:65,en:"prefer",jp:"好む",hint:"pre(前に) + fer(運ぶ) ⇒ 他より前に出す ⇒ 好む"},
+{id:66,en:"either",jp:"どちらか",hint:"either A or B (AかBか)"},
+{id:67,en:"different",jp:"異なる",hint:"dif(離れて) + fer(運ぶ) ⇒ 別々になる"},
+{id:68,en:"record",jp:"記録",hint:"re(再び) + cord(心) ⇒ 心に留める"},
+{id:69,en:"succesive",jp:"連続する",hint:"sub(下) + cess(進む) ⇒ 次々に続く"},
+{id:70,en:"international",jp:"国際的な",hint:"inter(〜の間) + national(国の)"},
+{id:71,en:"flight",jp:"便・フライト",hint:"fly(飛ぶ)の名詞形"},
+{id:72,en:"market",jp:"市場",hint:"マーケット(市場)"},
+{id:73,en:"lower",jp:"下げる",hint:"low(低い)の動詞形"},
+{id:74,en:"copy",jp:"コピー",hint:"コピーする、複製"},
+{id:75,en:"decide",jp:"決める",hint:"de(完全に) + cide(切る) ⇒ 迷いを断ち切る"},
+{id:76,en:"expense",jp:"費用",hint:"ex(外へ) + pense(重さを量る＝支払う)"},
+{id:77,en:"resume",jp:"再開する",hint:"re(再び) + sume(取る) ⇒ 取り戻す。(名)履歴書"},
+{id:78,en:"supply",jp:"必需品",hint:"sup(下に) + ply(満たす) ⇒ 必要なものを満たす"},
+{id:79,en:"bill",jp:"請求書",hint:"レストランのビル(お会計)"},
+{id:80,en:"community",jp:"地域社会",hint:"com(共に) + muni(奉仕) ⇒ 共同体"},
+{id:81,en:"handle",jp:"扱う",hint:"hand(手)でどうにかする ⇒ 対処する"},
+{id:82,en:"guide",jp:"案内する",hint:"ガイドする"},
+{id:83,en:"discount",jp:"割引",hint:"dis(離れて) + count(数える) ⇒ 数に入れない"},
+{id:84,en:"check",jp:"調べる",hint:"チェックする"},
+{id:85,en:"cost",jp:"費用がかかる",hint:"コスト。犠牲を払う"},
+{id:86,en:"tourist",jp:"観光客",hint:"tour(旅行) + ist(人)"},
+{id:87,en:"job",jp:"職",hint:"ジョブ(仕事)"},
+{id:88,en:"budget",jp:"予算",hint:"bouge(革袋) ⇒ 予算を入れる袋"},
+{id:89,en:"finally",jp:"ついに",hint:"final(最後の) + ly"},
+{id:90,en:"banquet",jp:"宴会",hint:"bench(ベンチ)と同語源。長い席で食事する"},
+{id:91,en:"manage",jp:"なんとかやり遂げる",hint:"man(手) ⇒ 手綱をさばく ⇒ 管理する"},
+{id:92,en:"marketing",jp:"マーケティング",hint:"market(市場) + ing(活動)"},
+{id:93,en:"include",jp:"含める",hint:"in(中に) + clude(閉じる) ⇒ 中に囲い込む"},
+{id:94,en:"last",jp:"続く",hint:"last(最後)まで残る ⇒ 持続する"},
+{id:95,en:"material",jp:"材料",hint:"マテリアル。matter(物質)と同語源"},
+{id:96,en:"direction",jp:"方向・指示",hint:"direct(直接の・指示する)の名詞形"},
+{id:97,en:"cost",jp:"費用",hint:"コスト"},
+{id:98,en:"apply",jp:"申し込む",hint:"ap(〜へ) + ply(折る＝重ねる) ⇒ 書類を重ねて申請"},
+{id:99,en:"find",jp:"思う・見つける",hint:"気づく、わかる"},
+{id:100,en:"book",jp:"予約する",hint:"帳簿(book)に名前を載せる ⇒ 予約する"},
+{id:101,en:"confirm",jp:"確認する",hint:"con(完全に) + firm(固い) ⇒ 固めて確定する"},
+{id:102,en:"deliver",jp:"配達する",hint:"de(離れて) + liver(自由にする) ⇒ 手放して渡す"},
+{id:103,en:"experience",jp:"経験",hint:"ex(外へ) + per(試す) ⇒ 外で試したこと"},
+{id:104,en:"complete",jp:"記入する・完了する",hint:"com(完全に) + plete(満たす) ⇒ 完成させる"},
+{id:105,en:"quality",jp:"質",hint:"クオリティ(品質)"},
+{id:106,en:"develop",jp:"開発する",hint:"de(否定) + velop(包む) ⇒ 包みを開く ⇒ 発展させる"},
+{id:107,en:"account",jp:"口座・取引先",hint:"ac(〜へ) + count(計算) ⇒ 会計、アカウント"},
+{id:108,en:"survey",jp:"調査",hint:"sur(上から) + vey(見る) ⇒ 全体を見渡す"},
+{id:109,en:"arrange",jp:"手配する",hint:"a(〜へ) + range(列) ⇒ 並べる、整える"},
+{id:110,en:"receipt",jp:"レシート",hint:"re(受け) + ceipt(取ること)"},
+{id:111,en:"article",jp:"記事",hint:"art(技術)で作られた小品"},
+{id:112,en:"full",jp:"いっぱいの",hint:"フル(満タン)"},
+{id:113,en:"research",jp:"調査",hint:"re(再び) + search(探す)"},
+{id:114,en:"successful",jp:"成功した",hint:"success(成功) + ful(満ちた)"},
+{id:115,en:"lead",jp:"率いる",hint:"Lead(導く)する人 ⇒ リーダー"},
+{id:116,en:"post",jp:"掲示する",hint:"ポスト(柱)に貼る ⇒ 投稿・掲示する"},
+{id:117,en:"branch",jp:"支店",hint:"木の「枝」。本社(幹)に対する枝"},
+{id:118,en:"request",jp:"求める",hint:"re(再び) + quest(求める)"},
+{id:119,en:"select",jp:"選ぶ",hint:"se(離れて) + lect(集める) ⇒ 選び出す"},
+{id:120,en:"exhibit",jp:"展示する",hint:"ex(外へ) + hibit(持つ) ⇒ 外に出して見せる"},
+{id:121,en:"package",jp:"小包",hint:"pack(包む) + age(もの)"},
+{id:122,en:"assistant",jp:"助手",hint:"assist(助ける) + ant(人)"},
+{id:123,en:"contract",jp:"契約",hint:"con(共に) + tract(引く) ⇒ 引き合う合意書"},
+{id:124,en:"fully",jp:"完全に",hint:"full(いっぱい) + ly"},
+{id:125,en:"supply",jp:"供給する",hint:"sup(下に) + ply(満たす) ⇒ 足りない分を満たす"},
+{id:126,en:"fill",jp:"記入する",hint:"fill in(中を満たす) ⇒ 空欄を埋める"},
+{id:127,en:"sheet",jp:"用紙",hint:"シーツ(一枚の布・紙)"},
+{id:128,en:"construction",jp:"建設",hint:"con(共に) + struct(積む) ⇒ 建設"},
+{id:129,en:"introduce",jp:"紹介する",hint:"intro(中へ) + duce(導く) ⇒ 引き合わせる"},
+{id:130,en:"refund",jp:"払い戻し",hint:"re(戻る) + fund(資金)"},
+{id:131,en:"publish",jp:"出版する",hint:"public(公衆) + ish(にする) ⇒ 公にする"},
+{id:132,en:"local",jp:"地元の",hint:"ローカル(地方の)"},
+{id:133,en:"detail",jp:"詳細",hint:"de(完全に) + tail(切る) ⇒ 細かく切り分けたもの"},
+{id:134,en:"hire",jp:"雇う",hint:"hire(ハイヤー)タクシーは雇われた車"},
+{id:135,en:"allow",jp:"許す",hint:"alloc(割り当てる)と同語源。承認する"},
+{id:136,en:"copy",jp:"コピー",hint:"コピー"},
+{id:137,en:"design",jp:"デザイン",hint:"デザイン"},
+{id:138,en:"sell",jp:"売る",hint:"セール(sale)の動詞"},
+{id:139,en:"typing",jp:"タイピング",hint:"タイプすること"},
+{id:140,en:"choice",jp:"選択",hint:"choose(選ぶ)の名詞"},
+{id:141,en:"confirm",jp:"確認する",hint:"con(完全に) + firm(固める)"},
+{id:142,en:"check",jp:"小切手",hint:"小切手(check)で払う"},
+{id:143,en:"estimate",jp:"見積もる",hint:"estim(価値) + ate(する) ⇒ 価値を計算する"},
+{id:144,en:"participate",jp:"参加する",hint:"part(部分) + cip(取る) ⇒ 役割を受け持つ"},
+{id:145,en:"reservation",jp:"予約",hint:"re(後ろに) + serv(保つ) ⇒ 取り置いておく"},
+{id:146,en:"annual",jp:"毎年の",hint:"ann(年) + ual(の) ⇒ アニバーサリーのann"},
+{id:147,en:"create",jp:"創造する",hint:"クリエイター(創る人)の動詞"},
+{id:148,en:"show",jp:"見せる",hint:"ショー(見世物)"},
+{id:149,en:"facility",jp:"施設",hint:"facil(容易な) ⇒ 物事をスムーズに行う場所"},
+{id:150,en:"mention",jp:"述べる",hint:"men(心) ⇒ 心に留めさせる ⇒ 言及する"},
+{id:151,en:"registration",jp:"登録",hint:"レジスター(記録する)の名詞"},
+{id:152,en:"respond",jp:"返事をする",hint:"re(送り返す) + spond(約束) ⇒ 応答する"},
+{id:153,en:"bill",jp:"請求書を送る",hint:"ビル(請求書)"},
+{id:154,en:"improve",jp:"改善する",hint:"im(中へ) + prove(利益) ⇒ 価値を高める"},
+{id:155,en:"history",jp:"歴史",hint:"ヒストリー"},
+{id:156,en:"issue",jp:"号・問題",hint:"is(外へ) + sue(行く) ⇒ 発行されたもの"},
+{id:157,en:"promote",jp:"昇進させる・促進する",hint:"pro(前へ) + mote(動かす) ⇒ 前に進める"},
+{id:158,en:"take place",jp:"行われる",hint:"場所(place)を占める(take) ⇒ 開催される"},
+{id:159,en:"workshop",jp:"研修会",hint:"ワークショップ"},
+{id:160,en:"invoice",jp:"請求書",hint:"in(中へ) + voice(声) ⇒ 送り状"},
+{id:161,en:"operate",jp:"操作する",hint:"オペレーション(操作)"},
+{id:162,en:"guess",jp:"推測する",hint:"ゲス(推測)する"},
+{id:163,en:"access",jp:"アクセス",hint:"アクセス権"},
+{id:164,en:"increase",jp:"増える",hint:"in(中へ) + crease(成長) ⇒ 増加"},
+{id:165,en:"committee",jp:"委員会",hint:"com(共に) + mit(送る) ⇒ 委任された人たち"},
+{id:166,en:"job",jp:"仕事",hint:"ジョブ"},
+{id:167,en:"customer",jp:"客",hint:"カスタマー"},
+{id:168,en:"maintenance",jp:"整備",hint:"main(手) + ten(保つ) ⇒ メンテナンス"},
+{id:169,en:"opportunity",jp:"機会",hint:"op(〜へ) + port(港) ⇒ 港に着く(好機)"},
+{id:170,en:"reduce",jp:"下げる",hint:"re(後ろへ) + duce(導く) ⇒ 減らす"},
+{id:171,en:"representative",jp:"担当者",hint:"re(再び) + present(提示する) ⇒ 代表して出る人"},
+{id:172,en:"support",jp:"支援する",hint:"sup(下から) + port(支える)"},
+{id:173,en:"charge",jp:"料金",hint:"チャージ(請求)する"},
+{id:174,en:"interview",jp:"面接",hint:"inter(互いに) + view(見る) ⇒ インタビュー"},
+{id:175,en:"career",jp:"経歴",hint:"キャリア"},
+{id:176,en:"suggest",jp:"提案する",hint:"sug(下から) + gest(運ぶ) ⇒ 控えめに提案する"},
+{id:177,en:"hold",jp:"行う",hint:"開催する"},
+{id:178,en:"closely",jp:"綿密に",hint:"close(近い) + ly ⇒ 密接に"},
+{id:179,en:"manufacturer",jp:"製造業者",hint:"manu(手) + fact(作る) ⇒ メーカー"},
+{id:180,en:"trip",jp:"出張",hint:"short trip(小旅行)"},
+{id:181,en:"hire",jp:"雇う",hint:"ハイヤー"},
+{id:182,en:"check",jp:"確認する",hint:"チェック"},
+{id:183,en:"traffic",jp:"交通",hint:"トラフィック(交通量)"},
+{id:184,en:"advertise",jp:"宣伝する",hint:"ad(〜へ) + vert(向く) ⇒ 人の気を向かせる"},
+{id:185,en:"provide",jp:"提供する",hint:"pro(前もって) + vide(見る) ⇒ 準備しておく"},
+{id:186,en:"review",jp:"検討する",hint:"re(再び) + view(見る) ⇒ 再考する"},
+{id:187,en:"editor",jp:"編集者",hint:"edit(編集) + or(人)"},
+{id:188,en:"corporate",jp:"企業の",hint:"corporation(会社)の形容詞"},
+{id:189,en:"recommend",jp:"勧める",hint:"re(強意) + commend(任せる) ⇒ 推薦する"},
+{id:190,en:"indicate",jp:"示す",hint:"in(中へ) + dic(言う) ⇒ 指摘する"},
+{id:191,en:"publish",jp:"出版する",hint:"パブリック(公)にする"},
+{id:192,en:"statement",jp:"明細書",hint:"state(述べる) + ment(もの) ⇒ 計算書"},
+{id:193,en:"welcome",jp:"迎える",hint:"ウェルカム"},
+{id:194,en:"sincerely",jp:"敬具",hint:"sincere(誠実な) + ly"},
+{id:195,en:"distribute",jp:"配布する",hint:"dis(別々に) + tribute(与える) ⇒ 配る"},
+{id:196,en:"accept",jp:"受け入れる",hint:"ac(〜へ) + cept(つかむ) ⇒ 受諾する"},
+{id:197,en:"financial",jp:"財政上の",hint:"finance(財政) + ial(形容詞)"},
+{id:198,en:"promotion",jp:"昇進",hint:"プロモーション"},
+{id:199,en:"organize",jp:"準備する",hint:"organ(組織) + ize(化する) ⇒ 組織する"},
+{id:200,en:"renovation",jp:"改装",hint:"re(再び) + nov(新しい) ⇒ リノベーション"},
+{id:201,en:"targeting",jp:"対象にする",hint:"ターゲット(的)にする"},
+{id:202,en:"replace",jp:"交換する",hint:"re(再び) + place(置く) ⇒ 置き換える"},
+{id:203,en:"invest",jp:"投資する",hint:"in(中に) + vest(服を着せる＝授ける) ⇒ 投資"},
+{id:204,en:"responsibility",jp:"責任",hint:"response(反応)できる能力 ＝ 責任"},
+{id:205,en:"submit",jp:"提出する",hint:"sub(下から) + mit(送る) ⇒ 提出する"},
+{id:206,en:"require",jp:"求める",hint:"re(再び) + quire(求める) ⇒ 必要とする"},
+{id:207,en:"purchase",jp:"購入する",hint:"pur(前に) + chase(追いかける) ⇒ 買い求める"},
+{id:208,en:"reserve",jp:"予約する",hint:"リザーブする"},
+{id:209,en:"wait",jp:"待つ",hint:"ウェイト"},
+{id:210,en:"move",jp:"引っ越す",hint:"ムーブ(移動)"},
+{id:211,en:"shipment",jp:"発送",hint:"ship(船) + ment(もの)"},
+{id:212,en:"issue",jp:"出す",hint:"発行する"},
+{id:213,en:"degree",jp:"温度",hint:"de(下へ) + gree(歩む) ⇒ 段階・度"},
+{id:214,en:"procedure",jp:"手続き",hint:"pro(前へ) + ced(進む) ⇒ 手順"},
+{id:215,en:"regard",jp:"みなす",hint:"re(再び) + gard(見る) ⇒ じっと見る"},
+{id:216,en:"attract",jp:"引きつける",hint:"at(〜へ) + tract(引く) ⇒ 魅了する"},
+{id:217,en:"audience",jp:"聴衆",hint:"audio(音) + ence(人) ⇒ 聞く人"},
+{id:218,en:"vote",jp:"投票する",hint:"vow(誓い)と同語源。意志を表明する"},
+{id:219,en:"notice",jp:"知らせ",hint:"note(印) ⇒ 通知"},
+{id:220,en:"warn",jp:"警告する",hint:"ワーニング(警告)"},
+{id:221,en:"gathering",jp:"集まり",hint:"gather(集まる) + ing"},
+{id:222,en:"safety",jp:"安全",hint:"セーフティ"},
+{id:223,en:"announcement",jp:"発表",hint:"アナウンス"},
+{id:224,en:"passenger",jp:"乗客",hint:"pass(通る) + enger(人)"},
+{id:225,en:"production",jp:"生産",hint:"プロダクション"},
+{id:226,en:"start",jp:"始める",hint:"スタート"},
+{id:227,en:"serve",jp:"食事を出す",hint:"サーブする"},
+{id:228,en:"plant",jp:"工場",hint:"植物だけでなく「工場」も指す(植えられたもの)"},
+{id:229,en:"solution",jp:"解決策",hint:"solve(解く)の名詞形。ソリューション"},
+{id:230,en:"firm",jp:"会社",hint:"firm(固い) ⇒ 堅固な商会"},
+{id:231,en:"branch",jp:"支店",hint:"ブランチ(枝)"},
+{id:232,en:"import",jp:"輸入する",hint:"im(中へ) + port(運ぶ) ⇒ 輸入"},
+{id:233,en:"agricultural",jp:"農業の",hint:"agri(畑) + culture(耕す)"},
+{id:234,en:"paycheck",jp:"給料",hint:"pay(支払い) + check(小切手)"},
+{id:235,en:"colleague",jp:"同僚",hint:"co(共に) + league(選ばれた人) ⇒ 仲間"},
+{id:236,en:"train",jp:"教育する",hint:"トレーナー(教育する人)の動詞"},
+{id:237,en:"inform",jp:"知らせる",hint:"インフォメーション(情報)を与える"},
+{id:238,en:"allow",jp:"許す",hint:"許可する"},
+{id:239,en:"factory",jp:"工場",hint:"fact(作る) + ory(場所)"},
+{id:240,en:"crowd",jp:"群衆",hint:"クラウド(人混み)"},
+{id:241,en:"suggest",jp:"提案する",hint:"サジェスト"},
+{id:242,en:"male",jp:"男性の",hint:"man(男)と同語源"},
+{id:243,en:"brochure",jp:"パンフレット",hint:"broach(突き刺す) ⇒ 綴じた本"},
+{id:244,en:"package",jp:"小包",hint:"パッケージ"},
+{id:245,en:"express",jp:"急行",hint:"エクスプレス"},
+{id:246,en:"popular",jp:"人気のある",hint:"pop(大衆)の"},
+{id:247,en:"information",jp:"情報",hint:"インフォメーション"},
+{id:248,en:"compare",jp:"比較する",hint:"com(共に) + pare(等しい) ⇒ 並べて比べる"},
+{id:249,en:"speech",jp:"スピーチ",hint:"スピーチ"},
+{id:250,en:"past",jp:"過去",hint:"pass(過ぎる)の過去形から"},
+];
+// --- END PART 1 ---
+// --- DATA PART 2 (251-600) ---
+const dataPart2 = [
+{id:251,en:"main",jp:"主な",hint:"メインストリートのメイン"},
+{id:252,en:"several",jp:"いくつかの",hint:"数個の (someより少し硬い表現)"},
+{id:253,en:"communicate",jp:"伝え合う",hint:"com(共に) + muni(変わる) ⇒ 意思疎通する"},
+{id:254,en:"final",jp:"最終の",hint:"ファイナル"},
+{id:255,en:"attendee",jp:"出席者",hint:"attend(出席する) + ee(〜される人) ⇒ 出席者"},
+{id:256,en:"expect",jp:"期待する",hint:"ex(外を) + pect(見る) ⇒ 首を長くして待つ"},
+{id:257,en:"probably",jp:"たぶん",hint:"prob(試す) + ably(できる) ⇒ ありそうな"},
+{id:258,en:"president",jp:"社長",hint:"pre(前に) + sid(座る) ⇒ 一番前に座る人"},
+{id:259,en:"reduce",jp:"減らす",hint:"re(後ろへ) + duce(導く) ⇒ 引き下げる"},
+{id:260,en:"reschedule",jp:"予定を変更する",hint:"re(再び) + schedule(予定)"},
+{id:261,en:"meeting",jp:"会議",hint:"ミーティング"},
+{id:262,en:"increase",jp:"増やす",hint:"in(中へ) + crease(成長) ⇒ 増加させる"},
+{id:263,en:"continue",jp:"続く",hint:"con(共に) + tinue(保つ) ⇒ 継続する"},
+{id:264,en:"feedback",jp:"感想・意見",hint:"feed(エサ) + back(戻す) ⇒ 結果を返す"},
+{id:265,en:"accounting",jp:"経理",hint:"account(計算・会計) + ing"},
+{id:266,en:"sales",jp:"売上・営業",hint:"セールス"},
+{id:267,en:"borrow",jp:"借りる",hint:"Borrow(借りる) ⇔ Lend(貸す)"},
+{id:268,en:"talk",jp:"講演",hint:"トークショーのトーク"},
+{id:269,en:"inspection",jp:"検査",hint:"in(中を) + spect(見る) ⇒ 点検"},
+{id:270,en:"suggest",jp:"提案する",hint:"sug(下から) + gest(運ぶ) ⇒ 控えめに提案する"},
+{id:271,en:"convenient",jp:"便利な",hint:"コンビニエンス(便利)"},
+{id:272,en:"reduce",jp:"安くする",hint:"価格をreduce(下げる)"},
+{id:273,en:"representative",jp:"担当者",hint:"re(再び) + present(提示する) ⇒ 代表者"},
+{id:274,en:"detail",jp:"詳細",hint:"de(完全に) + tail(切る) ⇒ 細部"},
+{id:275,en:"headquarters",jp:"本社",hint:"Head(頭) + Quarter(宿舎) ⇒ 本部"},
+{id:276,en:"export",jp:"輸出する",hint:"ex(外へ) + port(運ぶ) ⇒ 輸出"},
+{id:277,en:"real estate",jp:"不動産",hint:"Real(実在する) + Estate(財産)"},
+{id:278,en:"subscribe",jp:"定期購読する",hint:"sub(下に) + scribe(書く) ⇒ 署名して申し込む"},
+{id:279,en:"enclose",jp:"同封する",hint:"en(中に) + close(閉じる)"},
+{id:280,en:"software",jp:"ソフトウェア",hint:"ソフト"},
+{id:281,en:"application",jp:"応募書類・アプリ",hint:"apply(申し込む/適用する)の名詞"},
+{id:282,en:"full-time",jp:"常勤の",hint:"フルタイム"},
+{id:283,en:"overseas",jp:"海外の",hint:"over(越えて) + sea(海) ⇒ 海外へ"},
+{id:284,en:"submit",jp:"提出する",hint:"sub(下から) + mit(送る) ⇒ 提出する"},
+{id:285,en:"author",jp:"著者",hint:"authority(権威)がある人 ⇒ 著者"},
+{id:286,en:"budget",jp:"格安の",hint:"バジェット(予算) ⇒ 予算内の安い"},
+{id:287,en:"memo",jp:"社内連絡",hint:"メモランダムの略"},
+{id:288,en:"rule",jp:"規則",hint:"ルール"},
+{id:289,en:"serious",jp:"本気の",hint:"シリアス(深刻な)"},
+{id:290,en:"expect",jp:"予期する",hint:"予想する"},
+{id:291,en:"main",jp:"主な",hint:"メイン"},
+{id:292,en:"prepare",jp:"準備する",hint:"プリペア"},
+{id:293,en:"develop",jp:"開発する",hint:"デベロッパー(開発業者)"},
+{id:294,en:"seminar",jp:"講習会",hint:"セミナー"},
+{id:295,en:"increase",jp:"増加",hint:"インクリース"},
+{id:296,en:"shortly",jp:"まもなく",hint:"short(短い) + ly ⇒ 短時間で"},
+{id:297,en:"previously",jp:"以前に",hint:"pre(前の) + vious(道) ⇒ 以前の"},
+{id:298,en:"process",jp:"処理する",hint:"プロセス"},
+{id:299,en:"mention",jp:"述べる",hint:"メンション(言及)する"},
+{id:300,en:"ease",jp:"簡単さ・和らげる",hint:"easy(簡単な)の名詞・動詞"},
+{id:301,en:"museum",jp:"博物館",hint:"muse(女神ミューズ)の場所 ⇒ 博物館"},
+{id:302,en:"tour",jp:"見学する",hint:"ツアー"},
+{id:303,en:"wear",jp:"身につけている",hint:"ウェア(着る)"},
+{id:304,en:"position",jp:"位置・職",hint:"pos(置く) + tion(こと) ⇒ 置かれた場所"},
+{id:305,en:"collect",jp:"集める",hint:"col(共に) + lect(集める) ⇒ コレクション"},
+{id:306,en:"enclose",jp:"同封する",hint:"エンクロージャー(囲い込み)"},
+{id:307,en:"return",jp:"戻る",hint:"re(戻る) + turn(回る) ⇒ ターンして戻る"},
+{id:308,en:"interested",jp:"興味がある",hint:"interest(利益・関心)がある"},
+{id:309,en:"president",jp:"社長",hint:"プレジデント"},
+{id:310,en:"print",jp:"印刷する",hint:"プリント"},
+{id:311,en:"actual",jp:"実際の",hint:"act(行う) ⇒ 実際に行われた"},
+{id:312,en:"forward",jp:"楽しみに待つ",hint:"未来の方を(for) + 見る(look) ⇒ 待ちわびる"},
+{id:313,en:"approve",jp:"承認する",hint:"ap(〜へ) + prove(証明) ⇒ 認める"},
+{id:314,en:"on sale",jp:"販売されて",hint:"セール中"},
+{id:315,en:"follow",jp:"従う",hint:"フォローする"},
+{id:316,en:"engineer",jp:"技術者",hint:"エンジニア"},
+{id:317,en:"explain",jp:"説明する",hint:"ex(外へ) + plain(平らな) ⇒ 平易にする ⇒ 説明"},
+{id:318,en:"frequently",jp:"頻繁に",hint:"frequent(たびたびの) + ly"},
+{id:319,en:"government",jp:"政府",hint:"govern(統治する) + ment"},
+{id:320,en:"instructions",jp:"使用説明書",hint:"インストラクター(指導者)の指示書"},
+{id:321,en:"reserve",jp:"予約する",hint:"re(確保) + serve(保つ) ⇒ 予約する"},
+{id:322,en:"visitor",jp:"来客",hint:"ビジター"},
+{id:323,en:"chef",jp:"料理長",hint:"シェフ"},
+{id:324,en:"concern",jp:"心配事",hint:"con(関わる) ⇒ 関心事・懸念"},
+{id:325,en:"committee",jp:"委員会",hint:"コミッティー"},
+{id:326,en:"store",jp:"保管する",hint:"ストレージ(保管場所)"},
+{id:327,en:"experienced",jp:"経験豊富な",hint:"経験(experience)がある"},
+{id:328,en:"facility",jp:"施設",hint:"ファシリティ"},
+{id:329,en:"filling",jp:"ファイル整理",hint:"file(ファイル) + ing"},
+{id:330,en:"fold",jp:"折る",hint:"フォルダ(書類を折って挟むもの)"},
+{id:331,en:"benefit",jp:"手当・利益",hint:"bene(良い) + fit(行う) ⇒ 恩恵・ベネフィット"},
+{id:332,en:"break",jp:"休憩",hint:"仕事をブレイク(中断)する"},
+{id:333,en:"document",jp:"書類",hint:"ドキュメント"},
+{id:334,en:"front",jp:"前の",hint:"フロント"},
+{id:335,en:"type",jp:"種類",hint:"タイプ"},
+{id:336,en:"way",jp:"方法",hint:"道、やり方"},
+{id:337,en:"access",jp:"交通手段",hint:"ac(〜へ) + cess(進む) ⇒ アクセス"},
+{id:338,en:"appreciate",jp:"感謝する",hint:"ap(〜へ) + preci(価値) ⇒ 価値を認める"},
+{id:339,en:"make sure",jp:"必ず〜する",hint:"sure(確実)にする"},
+{id:340,en:"commuter",jp:"通勤者",hint:"com(往復) + mute(変える) ⇒ 通う人"},
+{id:341,en:"encourage",jp:"励ます",hint:"en(〜にする) + courage(勇気)"},
+{id:342,en:"flight",jp:"フライト",hint:"フライト"},
+{id:343,en:"result in",jp:"〜になる",hint:"result(結果) + in(〜の中に)"},
+{id:344,en:"technique",jp:"技術",hint:"テクニック"},
+{id:345,en:"volunteer",jp:"ボランティア",hint:"ボランティア"},
+{id:346,en:"demand",jp:"需要",hint:"de(強意) + mand(命令) ⇒ 強く求める"},
+{id:347,en:"expand",jp:"拡大する",hint:"ex(外へ) + pand(広げる) ⇒ 拡張"},
+{id:348,en:"feature",jp:"特集する",hint:"フィーチャーする"},
+{id:349,en:"million",jp:"100万",hint:"ミリオネア(大富豪)"},
+{id:350,en:"project",jp:"映写する",hint:"プロジェクター"},
+{id:351,en:"colleague",jp:"同僚",hint:"カリーグ"},
+{id:352,en:"rent",jp:"賃貸借",hint:"レンタル"},
+{id:353,en:"win",jp:"勝ち取る",hint:"ウィンナー(勝者)"},
+{id:354,en:"apart",jp:"離れて",hint:"アパート(離れ)のapart"},
+{id:355,en:"renew",jp:"更新する",hint:"re(再び) + new(新しく) ⇒ リニューアル"},
+{id:356,en:"traffic",jp:"交通量",hint:"トラフィック"},
+{id:357,en:"remedy",jp:"改善策・治療",hint:"re(再び) + med(癒やす) ⇒ 治療薬"},
+{id:358,en:"afford",jp:"〜する余裕がある",hint:"Ford(フォード)車を買う余裕がある"},
+{id:359,en:"convention",jp:"会議",hint:"con(共に) + vent(来る) ⇒ 大会"},
+{id:360,en:"invite",jp:"招待する",hint:"インビテーション(招待状)"},
+{id:361,en:"official",jp:"公式の",hint:"オフィシャル"},
+{id:362,en:"personnel",jp:"社員・人事",hint:"person(人)の集合体"},
+{id:363,en:"track",jp:"追跡する",hint:"足跡(track)を追う ⇒ トラッキング"},
+{id:364,en:"accept",jp:"受け入れる",hint:"アクセプト"},
+{id:365,en:"remind",jp:"再確認する",hint:"re(再び) + mind(心) ⇒ 思い出させる"},
+{id:366,en:"security",jp:"警備",hint:"セキュリティ"},
+{id:367,en:"variety",jp:"種類",hint:"バラエティ"},
+{id:368,en:"vehicle",jp:"乗り物",hint:"ビークル"},
+{id:369,en:"commercial",jp:"商業の・CM",hint:"commerce(商業)の"},
+{id:370,en:"damage",jp:"損害",hint:"ダメージ"},
+{id:371,en:"deadline",jp:"締め切り",hint:"デッドライン"},
+{id:372,en:"frequently",jp:"頻繁に",hint:"フリークエント"},
+{id:373,en:"describe",jp:"詳しく説明する",hint:"de(下に) + scribe(書く) ⇒ 描写する"},
+{id:374,en:"public",jp:"一般の人",hint:"パブリック"},
+{id:375,en:"resident",jp:"住民",hint:"re(後ろに) + sid(座る) ⇒ 定住者"},
+{id:376,en:"conference",jp:"会議",hint:"カンファレンス"},
+{id:377,en:"neighbor",jp:"隣人",hint:"neigh(近く) + bor(住む人)"},
+{id:378,en:"period",jp:"期間",hint:"ピリオド(区切り)"},
+{id:379,en:"receptionist",jp:"受付係",hint:"reception(受付) + ist(人)"},
+{id:380,en:"refer",jp:"参照する・紹介する",hint:"re(戻って) + fer(運ぶ) ⇒ リファレンス"},
+{id:381,en:"bookstore",jp:"書店",hint:"book(本) + store(店)"},
+{id:382,en:"import",jp:"輸入する",hint:"インポート"},
+{id:383,en:"respect",jp:"尊重する",hint:"re(再び) + spect(見る) ⇒ 二度見するほど立派 ⇒ 尊敬"},
+{id:384,en:"start",jp:"始める",hint:"スタート"},
+{id:385,en:"ticket",jp:"チケット",hint:"チケット"},
+{id:386,en:"effect",jp:"効果",hint:"ef(外へ) + fect(作る) ⇒ 結果・効果"},
+{id:387,en:"facility",jp:"施設",hint:"ファシリティ"},
+{id:388,en:"influence",jp:"影響",hint:"in(中へ) + flu(流れる) ⇒ インフルエンサー"},
+{id:389,en:"result",jp:"結果",hint:"リザルト"},
+{id:390,en:"ride",jp:"乗る",hint:"ライド(乗車)"},
+{id:391,en:"technology",jp:"科学技術",hint:"テクノロジー"},
+{id:392,en:"clothing",jp:"衣類",hint:"cloth(布) + ing"},
+{id:393,en:"expire",jp:"期限が切れる",hint:"ex(外へ) + pire(息) ⇒ 息絶える"},
+{id:394,en:"law",jp:"法律",hint:"ロー・スクール(法科大学院)"},
+{id:395,en:"menu",jp:"メニュー",hint:"メニュー"},
+{id:396,en:"profit",jp:"利益",hint:"pro(前へ) + fit(行う) ⇒ 進歩・利益"},
+{id:397,en:"project",jp:"事業計画",hint:"プロジェクト"},
+{id:398,en:"road",jp:"道路",hint:"ロード"},
+{id:399,en:"sign",jp:"署名する",hint:"サインする"},
+{id:400,en:"station",jp:"駅",hint:"ステーション"},
+{id:401,en:"consumer",jp:"消費者",hint:"consume(消費する) + er(人)"},
+{id:402,en:"effect",jp:"効果",hint:"エフェクト"},
+{id:403,en:"face",jp:"直面する",hint:"顔(face)を向ける"},
+{id:404,en:"income",jp:"収入",hint:"in(中へ) + come(来る) ⇒ 入ってくるお金"},
+{id:405,en:"increase",jp:"増える",hint:"インクリース"},
+{id:406,en:"international",jp:"国際的な",hint:"インターナショナル"},
+{id:407,en:"prevent",jp:"防ぐ",hint:"pre(前に) + vent(来る) ⇒ 先に来て止める"},
+{id:408,en:"transfer",jp:"転任する",hint:"trans(超えて) + fer(運ぶ) ⇒ 移動"},
+{id:409,en:"transportation",jp:"輸送機関",hint:"トランスポーテーション"},
+{id:410,en:"delay",jp:"遅らせる",hint:"ディレイ(遅延)"},
+{id:411,en:"discussion",jp:"話し合い",hint:"ディスカッション"},
+{id:412,en:"fund",jp:"資金",hint:"ファンド(基金)"},
+{id:413,en:"learn",jp:"知る・学ぶ",hint:"ラーニング"},
+{id:414,en:"mayor",jp:"市長",hint:"major(主要な)と同語源"},
+{id:415,en:"normally",jp:"普通は",hint:"normal(普通の) + ly"},
+{id:416,en:"prepare",jp:"準備する",hint:"プリペア"},
+{id:417,en:"price",jp:"価格",hint:"プライス"},
+{id:418,en:"program",jp:"計画",hint:"プログラム"},
+{id:419,en:"regular",jp:"通常の",hint:"レギュラー"},
+{id:420,en:"sign",jp:"看板",hint:"サイン"},
+{id:421,en:"budget",jp:"予算",hint:"バジェット"},
+{id:422,en:"resign",jp:"辞任する",hint:"re(後ろへ) + sign(署名) ⇒ 署名して退く"},
+{id:423,en:"attach",jp:"添付する",hint:"at(〜へ) + tach(杭で留める) ⇒ アタッチメント"},
+{id:424,en:"base",jp:"拠点のある",hint:"ベース(基地)"},
+{id:425,en:"effective",jp:"効果的な",hint:"effect(効果)のある"},
+{id:426,en:"example",jp:"例",hint:"for example (例えば)"},
+{id:427,en:"notice",jp:"掲示",hint:"ノート(印) ⇒ 通知"},
+{id:428,en:"exchange",jp:"交換する",hint:"ex(外へ) + change(変える) ⇒ エクスチェンジ"},
+{id:429,en:"expect",jp:"見込む",hint:"期待する"},
+{id:430,en:"issue",jp:"出す",hint:"発行する"},
+{id:431,en:"remain",jp:"ままでいる",hint:"re(後ろに) + main(留まる)"},
+{id:432,en:"research",jp:"研究",hint:"リサーチ"},
+{id:433,en:"space",jp:"場所",hint:"スペース"},
+{id:434,en:"agency",jp:"代理店",hint:"agent(代理人)の店"},
+{id:435,en:"directions",jp:"道順・指示",hint:"ダイレクション"},
+{id:436,en:"duty",jp:"任務",hint:"デューティーフリー(義務免除)"},
+{id:437,en:"exhibition",jp:"展覧会",hint:"エキシビション"},
+{id:438,en:"intention",jp:"意図",hint:"in(〜へ) + tent(向ける) ⇒ インテンション"},
+{id:439,en:"opportunity",jp:"機会",hint:"オポチュニティ"},
+{id:440,en:"contact",jp:"連絡を取る",hint:"コンタクト"},
+{id:441,en:"perfect",jp:"完全な",hint:"パーフェクト"},
+{id:442,en:"profession",jp:"職業",hint:"プロフェッショナルな仕事"},
+{id:443,en:"save",jp:"節約する",hint:"セーブする"},
+{id:444,en:"sign",jp:"署名する",hint:"サインする"},
+{id:445,en:"total",jp:"合計の",hint:"トータル"},
+{id:446,en:"update",jp:"最新のものにする",hint:"up(上に) + date(日付) ⇒ 日付を新しくする"},
+{id:447,en:"willing",jp:"〜する気がある",hint:"will(意志)がある ⇒ 喜んで〜する"},
+{id:448,en:"worth",jp:"価値がある",hint:"worthy(価値ある)"},
+{id:449,en:"written",jp:"書かれた",hint:"write(書く)の過去分詞"},
+{id:450,en:"limited",jp:"限られた",hint:"リミット(限界)のある"},
+{id:451,en:"area",jp:"地域",hint:"エリア"},
+{id:452,en:"check",jp:"預ける",hint:"クロークに預ける(check)"},
+{id:453,en:"coworker",jp:"同僚",hint:"co(共に) + worker(働く人)"},
+{id:454,en:"heavy",jp:"激しい",hint:"ヘビーな"},
+{id:455,en:"move",jp:"動かす",hint:"ムーブ"},
+{id:456,en:"operate",jp:"操作する",hint:"オペレート"},
+{id:457,en:"opinion",jp:"意見",hint:"オピニオン"},
+{id:458,en:"professional",jp:"専門的な",hint:"プロフェッショナル"},
+{id:459,en:"refund",jp:"払い戻し",hint:"リファンド"},
+{id:460,en:"regarding",jp:"〜に関して",hint:"regard(見る) + ing ⇒ 〜を見て"},
+{id:461,en:"relaxed",jp:"くつろいだ",hint:"リラックスした"},
+{id:462,en:"upgrade",jp:"改良",hint:"up(上に) + grade(等級) ⇒ アップグレード"},
+{id:463,en:"anniversary",jp:"記念日",hint:"ann(年) + vers(回る) ⇒ 年に一度"},
+{id:464,en:"closely",jp:"密接に",hint:"close(近い) + ly"},
+{id:465,en:"commute",jp:"通勤",hint:"com(往復) + mute(変える) ⇒ 通う"},
+{id:466,en:"compete",jp:"競争する",hint:"com(共に) + pete(求める) ⇒ コンペ"},
+{id:467,en:"convenient",jp:"便利な",hint:"コンビニエンス"},
+{id:468,en:"cost",jp:"費用",hint:"コスト"},
+{id:469,en:"details",jp:"詳細",hint:"ディテール"},
+{id:470,en:"distribute",jp:"配布する",hint:"ディストリビューション(流通)"},
+{id:471,en:"division",jp:"部門",hint:"divide(分ける)の名詞 ⇒ ディビジョン"},
+{id:472,en:"doubt",jp:"疑問",hint:"ダウト(疑う)"},
+{id:473,en:"drop",jp:"落とす",hint:"ドロップ"},
+{id:474,en:"efficient",jp:"効率のよい",hint:"ef(外へ) + fic(作る) ⇒ 効果が出る"},
+{id:475,en:"final",jp:"最終の",hint:"ファイナル"},
+{id:476,en:"handle",jp:"扱う",hint:"ハンドルを握る ⇒ 操作する"},
+{id:477,en:"relocate",jp:"移転する",hint:"re(再び) + locate(配置) ⇒ 引っ越す"},
+{id:478,en:"mailbox",jp:"郵便受け",hint:"メールボックス"},
+{id:479,en:"merger",jp:"合併",hint:"merge(溶け合わせる)の名詞"},
+{id:480,en:"museum",jp:"博物館",hint:"ミュージアム"},
+{id:481,en:"negative",jp:"否定的な",hint:"ネガティブ"},
+{id:482,en:"own",jp:"所有する",hint:"オーナー(owner)の動詞"},
+{id:483,en:"property",jp:"不動産",hint:"proper(固有の)もの ⇒ 財産・所有地"},
+{id:484,en:"status",jp:"状況",hint:"ステータス"},
+{id:485,en:"study",jp:"研究",hint:"スタディ"},
+{id:486,en:"surely",jp:"確かに",hint:"sure(確かな) + ly"},
+{id:487,en:"excellent",jp:"素晴らしい",hint:"エクセレント"},
+{id:488,en:"convenience",jp:"便利",hint:"コンビニエンス"},
+{id:489,en:"reputation",jp:"評判",hint:"re(再び) + put(考える) ⇒ みんなが考えていること"},
+{id:490,en:"community",jp:"地域社会",hint:"コミュニティ"},
+{id:491,en:"contribute",jp:"寄付する",hint:"con(共に) + tribute(与える) ⇒ 貢献・寄付"},
+{id:492,en:"convince",jp:"納得させる",hint:"con(完全に) + vince(征服する) ⇒ 論破して納得させる"},
+{id:493,en:"district",jp:"地区",hint:"dis(分離) + strict(縛る) ⇒ 区画"},
+{id:494,en:"divide",jp:"分ける",hint:"ディバイド"},
+{id:495,en:"engineer",jp:"技術者",hint:"エンジニア"},
+{id:496,en:"fast",jp:"速い",hint:"ファストフードのファスト"},
+{id:497,en:"force",jp:"力",hint:"フォース"},
+{id:498,en:"ideal",jp:"理想的な",hint:"アイディアル"},
+{id:499,en:"cancel",jp:"取り消す",hint:"キャンセル"},
+{id:500,en:"cash",jp:"現金",hint:"キャッシュ"},
+{id:501,en:"chairman",jp:"議長",hint:"chair(椅子) + man(人) ⇒ 座長"},
+{id:502,en:"cooperate",jp:"協力する",hint:"co(共に) + operate(働く)"},
+{id:503,en:"cost",jp:"費用がかかる",hint:"コスト"},
+{id:504,en:"culture",jp:"文化",hint:"カルチャー"},
+{id:505,en:"current",jp:"現在の",hint:"cur(走る) ⇒ 流れている ⇒ 流行の"},
+{id:506,en:"decide",jp:"決める",hint:"ディサイド"},
+{id:507,en:"decrease",jp:"減る",hint:"de(下へ) + crease(成長) ⇒ 減少"},
+{id:508,en:"editor",jp:"編集者",hint:"エディター"},
+{id:509,en:"vision",jp:"考え",hint:"ビジョン(展望)"},
+{id:510,en:"explain",jp:"説明する",hint:"エクスプレイン"},
+{id:511,en:"figure",jp:"数字・人物",hint:"フィギュア(形・数字)"},
+{id:512,en:"focus",jp:"集中させる",hint:"フォーカス"},
+{id:513,en:"form",jp:"結成する",hint:"フォーム(形)作る"},
+{id:514,en:"former",jp:"前の",hint:"フォーメーション(形成)の前の段階"},
+{id:515,en:"general",jp:"全体の",hint:"ジェネラル"},
+{id:516,en:"guide",jp:"案内する",hint:"ガイド"},
+{id:517,en:"impression",jp:"印象",hint:"im(中へ) + press(押す) ⇒ 刻印・印象"},
+{id:518,en:"individual",jp:"個人の",hint:"in(否定) + divide(分ける) ⇒ これ以上分けられない個"},
+{id:519,en:"inform",jp:"知らせる",hint:"インフォーム"},
+{id:520,en:"inside",jp:"内側",hint:"インサイド"},
+{id:521,en:"instead",jp:"代わりに",hint:"in + stead(場所) ⇒ その場所の代わりに"},
+{id:522,en:"label",jp:"ラベル",hint:"ラベル"},
+{id:523,en:"limit",jp:"制限する",hint:"リミット"},
+{id:524,en:"material",jp:"材料",hint:"マテリアル"},
+{id:525,en:"meal",jp:"食事",hint:"オートミールのミール"},
+{id:526,en:"mention",jp:"述べる",hint:"メンション"},
+{id:527,en:"performance",jp:"業績・公演",hint:"パフォーマンス"},
+{id:528,en:"place",jp:"場所",hint:"プレイス"},
+{id:529,en:"process",jp:"過程",hint:"プロセス"},
+{id:530,en:"protect",jp:"守る",hint:"プロテクト"},
+{id:531,en:"innovative",jp:"革新的な",hint:"in(中へ) + nov(新しい) ⇒ イノベーション"},
+{id:532,en:"supervise",jp:"監督する",hint:"super(上から) + vise(見る) ⇒ 監視する"},
+{id:533,en:"suppose",jp:"〜だと思う",hint:"sup(下に) + pose(置く) ⇒ 仮定する"},
+{id:534,en:"view",jp:"意見",hint:"ビュー(見解)"},
+{id:535,en:"analysis",jp:"分析",hint:"ana(上に) + lysis(解く) ⇒ 分解する"},
+{id:536,en:"apply",jp:"適用される",hint:"アプライ"},
+{id:537,en:"approach",jp:"取り組み方",hint:"アプローチ"},
+{id:538,en:"check",jp:"小切手",hint:"チェック"},
+{id:539,en:"confident",jp:"自信がある",hint:"con(強意) + fid(信じる) ⇒ コンフィデンス"},
+{id:540,en:"conscious",jp:"意識している",hint:"con(共に) + sci(知る) ⇒ 意識的な"},
+{id:541,en:"contribute",jp:"寄稿する",hint:"貢献する ⇒ 記事を寄せる"},
+{id:542,en:"creative",jp:"創造的な",hint:"クリエイティブ"},
+{id:543,en:"crowded",jp:"混雑した",hint:"クラウド(群衆)がいる"},
+{id:544,en:"display",jp:"展示する",hint:"ディスプレイ"},
+{id:545,en:"district",jp:"地区",hint:"ディストリクト"},
+{id:546,en:"encourage",jp:"促す",hint:"エンカレッジ(勇気づける)"},
+{id:547,en:"exhibit",jp:"展示物",hint:"エキシビット"},
+{id:548,en:"experience",jp:"経験する",hint:"エクスペリエンス"},
+{id:549,en:"immediately",jp:"すぐに",hint:"im(否定) + medi(間) ⇒ 間をおかずに"},
+{id:550,en:"manage",jp:"管理する",hint:"マネジメント"},
+{id:551,en:"material",jp:"資料",hint:"マテリアル"},
+{id:552,en:"note",jp:"注目する",hint:"ノートする"},
+{id:553,en:"office",jp:"診療所・事務所",hint:"ドクターズオフィス"},
+{id:554,en:"overseas",jp:"海外で",hint:"オーバーシーズ"},
+{id:555,en:"part",jp:"部品",hint:"パーツ"},
+{id:556,en:"present",jp:"与える・提示する",hint:"プレゼントする"},
+{id:557,en:"product",jp:"製品",hint:"プロダクト"},
+{id:558,en:"quality",jp:"品質",hint:"クオリティ"},
+{id:559,en:"assemble",jp:"組み立てる",hint:"as(〜へ) + sem(同じ) ⇒ 同じ場所に集める"},
+{id:560,en:"core",jp:"中核となる",hint:"cor(心臓) ⇒ 核、コア"},
+{id:561,en:"custom",jp:"特注の",hint:"カスタムメイド"},
+{id:562,en:"detail",jp:"詳しく述べる",hint:"ディテール"},
+{id:563,en:"distant",jp:"遠い",hint:"ディスタンス(距離)がある"},
+{id:564,en:"double",jp:"2倍になる",hint:"ダブル"},
+{id:565,en:"expect",jp:"予定する",hint:"予期する"},
+{id:566,en:"graduate",jp:"卒業する",hint:"grade(等級)を上がる ⇒ 卒業"},
+{id:567,en:"private",jp:"個人の",hint:"プライベート"},
+{id:568,en:"produce",jp:"生産する",hint:"プロデュース"},
+{id:569,en:"agriculture",jp:"農業",hint:"agri(畑) + culture(耕す)"},
+{id:570,en:"aim",jp:"目指す",hint:"エイム(照準)を合わせる"},
+{id:571,en:"around",jp:"およそ",hint:"アラウンド"},
+{id:572,en:"book",jp:"予約する",hint:"ブッキング"},
+{id:573,en:"cause",jp:"原因となる",hint:"Because(なぜなら)のcause"},
+{id:574,en:"challenge",jp:"課題",hint:"チャレンジ"},
+{id:575,en:"change",jp:"お釣り・変化",hint:"チェンジ"},
+{id:576,en:"close",jp:"近い",hint:"クローズ"},
+{id:577,en:"comfortable",jp:"快適な",hint:"コンフォータブル"},
+{id:578,en:"common",jp:"共通の",hint:"コモン(一般的)"},
+{id:579,en:"conduct",jp:"行う",hint:"con(共に) + duct(導く) ⇒ 指揮する・実施する"},
+{id:580,en:"confident",jp:"確信している",hint:"コンフィデント"},
+{id:581,en:"form",jp:"用紙",hint:"フォーム"},
+{id:582,en:"ideal",jp:"理想的な",hint:"アイディアル"},
+{id:583,en:"image",jp:"像・イメージ",hint:"イメージ"},
+{id:584,en:"lead",jp:"至る・導く",hint:"リードする"},
+{id:585,en:"notify",jp:"知らせる",hint:"note(メモ) + fy(化する) ⇒ 通知する"},
+{id:586,en:"period",jp:"期間",hint:"ピリオド"},
+{id:587,en:"pretty",jp:"かなり",hint:"可愛いだけでなく「かなり」の意味も"},
+{id:588,en:"price",jp:"価格",hint:"プライス"},
+{id:589,en:"candidate",jp:"候補者",hint:"candid(白い) ⇒ 白い服を着た候補者(潔白)"},
+{id:590,en:"career",jp:"職業",hint:"car(車) ⇒ 車が走る道 ⇒ 経歴"},
+{id:591,en:"clerk",jp:"店員",hint:"クラーク"},
+{id:592,en:"detail",jp:"詳細",hint:"ディテール"},
+{id:593,en:"feature",jp:"特徴",hint:"フィーチャー"},
+{id:594,en:"finance",jp:"財務",hint:"ファイナンス"},
+{id:595,en:"information",jp:"情報",hint:"インフォメーション"},
+{id:596,en:"interview",jp:"面接",hint:"インタビュー"},
+{id:597,en:"outside",jp:"外",hint:"アウトサイド"},
+{id:598,en:"remind",jp:"思い出させる",hint:"リマインド"},
+{id:599,en:"report",jp:"報告する",hint:"レポート"},
+{id:600,en:"run",jp:"運営する",hint:"店をラン(走らせる) ⇒ 経営する"},
+];
+// --- END PART 2 ---
+// --- DATA PART 3 (601-990) ---
+const dataPart3 = [
+{id:601,en:"service",jp:"勤務・点検",hint:"サーブ"},
+{id:602,en:"solution",jp:"溶液",hint:"solve(溶かす)もの ⇒ 溶液・解決策"},
+{id:603,en:"standard",jp:"基準",hint:"スタンダード"},
+{id:604,en:"suppose",jp:"〜することになっている",hint:"be supposed to (することになっている)"},
+{id:605,en:"similar",jp:"似た",hint:"same(同じ)と同語源"},
+{id:606,en:"distance",jp:"距離",hint:"ディスタンス"},
+{id:607,en:"field",jp:"野原",hint:"フィールド"},
+{id:608,en:"ignore",jp:"無視する",hint:"i(否定) + gno(知る) ⇒ 知らないフリをする"},
+{id:609,en:"patience",jp:"忍耐",hint:"pati(苦しむ) ⇒ 苦しみに耐えること"},
+{id:610,en:"supply",jp:"備品",hint:"サプライ"},
+{id:611,en:"submit",jp:"提出する",hint:"サブミット"},
+{id:612,en:"fee",jp:"料金",hint:"フィー(手数料)"},
+{id:613,en:"rate",jp:"料金",hint:"レート"},
+{id:614,en:"rest",jp:"残り",hint:"the rest (残り)"},
+{id:615,en:"sign",jp:"署名する",hint:"サインする"},
+{id:616,en:"style",jp:"様式",hint:"スタイル"},
+{id:617,en:"suggest",jp:"ほのめかす",hint:"サジェスト"},
+{id:618,en:"worth",jp:"価値がある",hint:"ワース"},
+{id:619,en:"access",jp:"利用する権利",hint:"アクセス権"},
+{id:620,en:"claim",jp:"主張する",hint:"クレームをつける"},
+{id:621,en:"common",jp:"よくある",hint:"コモン"},
+{id:622,en:"degree",jp:"学位",hint:"ディグリー"},
+{id:623,en:"paperwork",jp:"事務処理",hint:"paper(書類) + work(仕事)"},
+{id:624,en:"visual",jp:"視覚的な",hint:"ビジュアル"},
+{id:625,en:"demand",jp:"要求する",hint:"de(強意) + mand(命令)"},
+{id:626,en:"opinion",jp:"世論",hint:"オピニオン"},
+{id:627,en:"coupon",jp:"クーポン券",hint:"クーポン"},
+{id:628,en:"develop",jp:"現像する",hint:"フィルムを開く(develop) ⇒ 現像"},
+{id:629,en:"envelope",jp:"封筒",hint:"en(中に) + velop(包む) ⇒ 包むもの"},
+{id:630,en:"predict",jp:"予測する",hint:"pre(前もって) + dict(言う)"},
+{id:631,en:"shortage",jp:"不足",hint:"ショートしている状態"},
+{id:632,en:"manager",jp:"部長",hint:"マネージャー"},
+{id:633,en:"reception",jp:"宴会",hint:"レセプション(歓迎会)"},
+{id:634,en:"rent",jp:"賃貸料",hint:"レント"},
+{id:635,en:"review",jp:"論評",hint:"レビュー"},
+{id:636,en:"admit",jp:"認める",hint:"ad(〜へ) + mit(送る) ⇒ 受け入れる"},
+{id:637,en:"architect",jp:"建築家",hint:"archi(主な) + tect(大工) ⇒ 建築家"},
+{id:638,en:"bulletin",jp:"掲示",hint:"bulletin board(掲示板)"},
+{id:639,en:"fix",jp:"修理する",hint:"フィックス(固定・修理)する"},
+{id:640,en:"lab",jp:"研究所",hint:"ラボ"},
+{id:641,en:"machine",jp:"機械",hint:"マシン"},
+{id:642,en:"manage",jp:"なんとかする",hint:"マネージする"},
+{id:643,en:"mind",jp:"気にする",hint:"マインド(心)にかける"},
+{id:644,en:"occur",jp:"起こる",hint:"oc(〜へ) + cur(走る) ⇒ こちらへ走ってくる"},
+{id:645,en:"phase",jp:"段階",hint:"フェーズ"},
+{id:646,en:"plant",jp:"工場",hint:"プラント"},
+{id:647,en:"purse",jp:"ハンドバッグ",hint:"財布・ハンドバッグ"},
+{id:648,en:"remove",jp:"取り外す",hint:"re(離れて) + move(動かす) ⇒ 除去"},
+{id:649,en:"representative",jp:"販売員",hint:"セールスレップ"},
+{id:650,en:"customs",jp:"税関",hint:"国の慣習(custom)を守る場所"},
+{id:651,en:"structure",jp:"建造物",hint:"struct(建てる) + ure(もの)"},
+{id:652,en:"extra",jp:"追加の",hint:"エキストラ"},
+{id:653,en:"forecast",jp:"予測",hint:"fore(前もって) + cast(投げる)"},
+{id:654,en:"generate",jp:"生み出す",hint:"ジェネレーター(発電機) ⇒ 生む"},
+{id:655,en:"profit",jp:"利益を与える",hint:"プロフィット"},
+{id:656,en:"repair",jp:"修理",hint:"リペア"},
+{id:657,en:"retire",jp:"退職する",hint:"リタイア"},
+{id:658,en:"standard",jp:"標準の",hint:"スタンダード"},
+{id:659,en:"advanced",jp:"上級の",hint:"アドバンス"},
+{id:660,en:"chain",jp:"チェーン店",hint:"チェーン"},
+{id:661,en:"check",jp:"預ける",hint:"クロークに預ける"},
+{id:662,en:"complete",jp:"全部そろった",hint:"コンプリート"},
+{id:663,en:"confuse",jp:"困惑させる",hint:"con(共に) + fuse(注ぐ) ⇒ 混ぜこぜにする"},
+{id:664,en:"counter",jp:"カウンター",hint:"カウンター"},
+{id:665,en:"describe",jp:"説明する",hint:"de(下に) + scribe(書く) ⇒ 描写する"},
+{id:666,en:"dinner",jp:"夕食会",hint:"ディナー"},
+{id:667,en:"gathering",jp:"集まり",hint:"ギャザリング"},
+{id:668,en:"messy",jp:"散らかった",hint:"mess(散らかす) + y"},
+{id:669,en:"minute",jp:"議事録",hint:"minutes(議事録)"},
+{id:670,en:"photocopy",jp:"コピー",hint:"フォトコピー"},
+{id:671,en:"plan",jp:"平面図",hint:"プラン(設計図)"},
+{id:672,en:"point",jp:"指差す",hint:"ポイントする"},
+{id:673,en:"practice",jp:"開業する",hint:"医師・弁護士などが開業すること"},
+{id:674,en:"prepare",jp:"調理する",hint:"食事をプリペア(準備)する"},
+{id:675,en:"recognize",jp:"見覚えがある",hint:"re(再び) + cogn(知る) ⇒ 思い出す"},
+{id:676,en:"reduce",jp:"下げる",hint:"リデュース"},
+{id:677,en:"refreshment",jp:"軽い飲食物",hint:"リフレッシュするもの"},
+{id:678,en:"register",jp:"登録する",hint:"レジスター"},
+{id:679,en:"construction",jp:"工事",hint:"コンストラクション"},
+{id:680,en:"remove",jp:"脱ぐ",hint:"身から外す(remove)"},
+{id:681,en:"consist",jp:"〜から成る",hint:"con(共に) + sist(立つ) ⇒ 成り立つ"},
+{id:682,en:"stare",jp:"じっと見る",hint:"stare at (見つめる)"},
+{id:683,en:"term",jp:"条件",hint:"terms(条件)"},
+{id:684,en:"vote",jp:"投票",hint:"ボート"},
+{id:685,en:"water",jp:"水をやる",hint:"ウォーター"},
+{id:686,en:"weight",jp:"重さ",hint:"ウェイト"},
+{id:687,en:"advice",jp:"助言",hint:"アドバイス"},
+{id:688,en:"agency",jp:"機関",hint:"エージェンシー"},
+{id:689,en:"application",jp:"塗り薬",hint:"apply(塗る) + cation"},
+{id:690,en:"article",jp:"品物",hint:"アーティクル"},
+{id:691,en:"reservation",jp:"予約",hint:"リザーベーション"},
+{id:692,en:"saw",jp:"のこぎり",hint:"see(見る)の過去形と同じ綴り"},
+{id:693,en:"vehicle",jp:"乗り物",hint:"ビークル"},
+{id:694,en:"wear",jp:"身につけている",hint:"ウェア"},
+{id:695,en:"wheel",jp:"車輪",hint:"ホイール"},
+{id:696,en:"face",jp:"向く",hint:"顔(face)を向ける"},
+{id:697,en:"marketing",jp:"マーケティング",hint:"マーケティング"},
+{id:698,en:"recruit",jp:"採用する",hint:"リクルート"},
+{id:699,en:"representative",jp:"担当者",hint:"レップ"},
+{id:700,en:"retail",jp:"小売り",hint:"re(再び) + tail(切る) ⇒ 小分けして売る"},
+{id:701,en:"eligible",jp:"資格のある",hint:"e(外へ) + lig(選ぶ) ⇒ 選ばれる資格がある"},
+{id:702,en:"founded",jp:"設立された",hint:"found(設立する)の過去分詞"},
+{id:703,en:"involved",jp:"関わっている",hint:"in(中に) + volve(巻く) ⇒ 巻き込まれた"},
+{id:704,en:"outlook",jp:"見通し",hint:"out(外を) + look(見る) ⇒ 展望"},
+{id:705,en:"postpone",jp:"延期する",hint:"post(後ろへ) + pone(置く) ⇒ 後回しにする"},
+{id:706,en:"proof",jp:"証拠",hint:"プルーフ(証明)"},
+{id:707,en:"resemble",jp:"似ている",hint:"re(再び) + semble(同じ) ⇒ そっくり"},
+{id:708,en:"scan",jp:"ざっと目を通す",hint:"スキャンする"},
+{id:709,en:"status",jp:"地位",hint:"ステータス"},
+{id:710,en:"sufficient",jp:"十分な",hint:"suf(下に) + fic(作る) ⇒ 満たされた"},
+{id:711,en:"training",jp:"研修",hint:"トレーニング"},
+{id:712,en:"accomplished",jp:"熟達した",hint:"accomplish(成し遂げる)した人"},
+{id:713,en:"acquire",jp:"買収する",hint:"ac(〜へ) + quire(求める) ⇒ 獲得する"},
+{id:714,en:"adapt",jp:"適応する",hint:"ad(〜へ) + apt(合わせる)"},
+{id:715,en:"authorized",jp:"公認された",hint:"author(権威)を与えられた"},
+{id:716,en:"situation",jp:"状況",hint:"シチュエーション"},
+{id:717,en:"handle",jp:"対処する",hint:"ハンドルさばき ⇒ 対処"},
+{id:718,en:"reimburse",jp:"払い戻す",hint:"re(再び) + in(中に) + burse(財布) ⇒ 財布に戻す"},
+{id:719,en:"relieved",jp:"ほっとした",hint:"relief(安心)した"},
+{id:720,en:"revenue",jp:"収入",hint:"re(戻る) + venue(来る) ⇒ 戻ってくる利益"},
+{id:721,en:"circumstance",jp:"状況",hint:"circum(周りに) + stance(立つ) ⇒ 環境"},
+{id:722,en:"comment",jp:"コメント",hint:"コメント"},
+{id:723,en:"gain",jp:"得る",hint:"ゲイン"},
+{id:724,en:"negotiation",jp:"交渉",hint:"ne(否定) + otium(暇) ⇒ 暇じゃない(仕事) ⇒ 交渉"},
+{id:725,en:"objection",jp:"反対",hint:"ob(反対に) + ject(投げる) ⇒ 反対意見"},
+{id:726,en:"potential",jp:"潜在的な",hint:"ポテンシャル"},
+{id:727,en:"stable",jp:"安定した",hint:"stand(立つ)できる ⇒ 安定"},
+{id:728,en:"target",jp:"目標",hint:"ターゲット"},
+{id:729,en:"workforce",jp:"従業員",hint:"work(労働) + force(力)"},
+{id:730,en:"broad",jp:"幅広い",hint:"ブロードバンドのブロード(広い)"},
+{id:731,en:"dynamic",jp:"活動的な",hint:"ダイナミック"},
+{id:732,en:"infer",jp:"推測する",hint:"in(中へ) + fer(運ぶ) ⇒ 結論を導く"},
+{id:733,en:"inventory",jp:"在庫",hint:"in(中へ) + vent(来る) ⇒ 入ってきたもの一覧"},
+{id:734,en:"media",jp:"マスコミ",hint:"メディア"},
+{id:735,en:"occasionally",jp:"たまに",hint:"occasion(機会) + ally ⇒ 機会があれば"},
+{id:736,en:"profession",jp:"職業",hint:"プロフェッション"},
+{id:737,en:"quality",jp:"質",hint:"クオリティ"},
+{id:738,en:"query",jp:"質問",hint:"クエスト(探求)と同語源"},
+{id:739,en:"strict",jp:"厳しい",hint:"ストリクト"},
+{id:740,en:"terminal",jp:"終点",hint:"ターミナル"},
+{id:741,en:"hospitality",jp:"おもてなし",hint:"hospital(病院)と同語源。手厚くもてなすこと"},
+{id:742,en:"pharmacy",jp:"薬局",hint:"Pharma(薬) ⇒ 薬局"},
+{id:743,en:"primary",jp:"主な",hint:"プライマリー"},
+{id:744,en:"priority",jp:"優先事項",hint:"プライオリティ"},
+{id:745,en:"productivity",jp:"生産性",hint:"プロダクティビティ"},
+{id:746,en:"struggle",jp:"奮闘する",hint:"ストライキ(strike)と同語源。あがく"},
+{id:747,en:"detect",jp:"見つける",hint:"de(覆いを) + tect(外す) ⇒ 発見する"},
+{id:748,en:"estimated",jp:"推定の",hint:"estimate(見積もり)された"},
+{id:749,en:"extend",jp:"延長する",hint:"ex(外へ) + tend(伸ばす)"},
+{id:750,en:"factor",jp:"要因",hint:"fact(作る) + or(もの) ⇒ 結果を作るもの"},
+{id:751,en:"finance",jp:"資金を出す",hint:"ファイナンス"},
+{id:752,en:"genius",jp:"天才",hint:"ジーニアス"},
+{id:753,en:"heavy",jp:"激しい",hint:"ヘビーな"},
+{id:754,en:"behave",jp:"振る舞う",hint:"have(持つ) ⇒ 身を保つ"},
+{id:755,en:"loan",jp:"貸付金",hint:"ローン"},
+{id:756,en:"obtain",jp:"得る",hint:"ob(〜へ) + tain(つかむ) ⇒ 獲得する"},
+{id:757,en:"personnel",jp:"人事課",hint:"パーソネル"},
+{id:758,en:"policy",jp:"規定",hint:"ポリシー"},
+{id:759,en:"acquire",jp:"買収する",hint:"ac(〜へ) + quire(求める) ⇒ 獲得する"},
+{id:760,en:"appeal",jp:"魅力",hint:"アピール"},
+{id:761,en:"aspect",jp:"側面",hint:"a(〜へ) + spect(見る) ⇒ 見え方"},
+{id:762,en:"client",jp:"顧客",hint:"クライアント"},
+{id:763,en:"deserve",jp:"値する",hint:"de(完全に) + serve(仕える) ⇒ 奉仕する価値がある"},
+{id:764,en:"effective",jp:"効果的な",hint:"エフェクティブ"},
+{id:765,en:"evaluate",jp:"評価する",hint:"e(外へ) + value(価値) ⇒ 価値を見出す"},
+{id:766,en:"impact",jp:"影響",hint:"インパクト"},
+{id:767,en:"merge",jp:"合併する",hint:"M&AのM。溶け合わせる"},
+{id:768,en:"overall",jp:"全体の",hint:"オーバーオール(全部覆う)"},
+{id:769,en:"premises",jp:"敷地",hint:"pre(前に) + miss(送る) ⇒ 前述の事項 ⇒ (土地)敷地"},
+{id:770,en:"stock",jp:"株",hint:"ストック"},
+{id:771,en:"concise",jp:"簡潔な",hint:"con(完全に) + cise(切る) ⇒ 無駄を切り落とした"},
+{id:772,en:"conflict",jp:"対立",hint:"con(共に) + flict(打つ) ⇒ 衝突"},
+{id:773,en:"profit",jp:"利益",hint:"プロフィット"},
+{id:774,en:"consecutive",jp:"連続した",hint:"con(共に) + sec(続く) ⇒ 続いて起こる"},
+{id:775,en:"insurance",jp:"保険",hint:"in(中へ) + sure(確かな) ⇒ 安心を保証"},
+{id:776,en:"investigation",jp:"調査",hint:"in(中へ) + vestigate(足跡) ⇒ 追跡調査"},
+{id:777,en:"mandatory",jp:"義務の",hint:"mand(命令)の"},
+{id:778,en:"option",jp:"選択肢",hint:"オプション"},
+{id:779,en:"recession",jp:"不況",hint:"re(後ろへ) + cess(進む) ⇒ 後退"},
+{id:780,en:"anticipate",jp:"予期する",hint:"anti(前もって) + cip(取る) ⇒ 予想する"},
+{id:781,en:"debt",jp:"借金",hint:"debit(借り方)"},
+{id:782,en:"exceed",jp:"超える",hint:"ex(外へ) + ceed(進む) ⇒ 超過する"},
+{id:783,en:"inspire",jp:"意欲をかき立てる",hint:"in(中へ) + spire(息) ⇒ 息吹を吹き込む"},
+{id:784,en:"monitor",jp:"監視する",hint:"モニター"},
+{id:785,en:"perspective",jp:"見方",hint:"per(通して) + spect(見る) ⇒ 透視図・視点"},
+{id:786,en:"promising",jp:"有望な",hint:"pro(前へ) + miss(送る) ⇒ 将来を約束された"},
+{id:787,en:"superior",jp:"優れている",hint:"super(上)の"},
+{id:788,en:"fluently",jp:"流暢に",hint:"flu(流れる) + ent + ly"},
+{id:789,en:"sensitive",jp:"取り扱いに注意を要する",hint:"センス(感覚)が鋭い ⇒ 繊細な"},
+{id:790,en:"colleague",jp:"同僚",hint:"カリーグ"},
+{id:791,en:"comparison",jp:"比較",hint:"com(共に) + pare(等しい)"},
+{id:792,en:"describe",jp:"説明する",hint:"de(下に) + scribe(書く)"},
+{id:793,en:"argument",jp:"議論",hint:"arg(輝く・白黒はっきり) ⇒ 議論"},
+{id:794,en:"customer",jp:"顧客",hint:"カスタマー"},
+{id:795,en:"exhibit",jp:"展示会",hint:"エキシビション"},
+{id:796,en:"freedom",jp:"自由",hint:"フリーダム"},
+{id:797,en:"handle",jp:"扱う",hint:"ハンドル"},
+{id:798,en:"headquarters",jp:"本社",hint:"ヘッドクオーター"},
+{id:799,en:"implement",jp:"実行する",hint:"im(中へ) + ple(満たす) ⇒ 満たして実行する"},
+{id:800,en:"profile",jp:"人物紹介",hint:"プロフィール"},
+{id:801,en:"protect",jp:"保護する",hint:"プロテクト"},
+{id:802,en:"real estate",jp:"不動産",hint:"リアル・エステート"},
+{id:803,en:"survive",jp:"生き残る",hint:"sur(超えて) + vive(生きる) ⇒ サバイブ"},
+{id:804,en:"withdraw",jp:"引き出す",hint:"with(後ろへ) + draw(引く) ⇒ 引っ込める"},
+{id:805,en:"comfortable",jp:"快適な",hint:"コンフォータブル"},
+{id:806,en:"concern",jp:"関心事",hint:"コンツェルン(関係会社)と同語源"},
+{id:807,en:"consequence",jp:"結果",hint:"con(共に) + sec(続く) ⇒ 続いて起こること"},
+{id:808,en:"ladder",jp:"はしご",hint:"ラダー"},
+{id:809,en:"lean",jp:"寄りかかる",hint:"リーン"},
+{id:810,en:"means",jp:"手段",hint:"意味(mean)とは別語"},
+{id:811,en:"preference",jp:"好み",hint:"prefer(好む)の名詞"},
+{id:812,en:"quarter",jp:"四半期",hint:"クオーター(1/4)"},
+{id:813,en:"shareholder",jp:"株主",hint:"share(株) + holder(持つ人)"},
+{id:814,en:"statistics",jp:"統計",hint:"state(国家) ⇒ 国家の状態を表す数値"},
+{id:815,en:"stroll",jp:"散歩する",hint:"ストリートをロール(回る)イメージ"},
+{id:816,en:"tenant",jp:"入居者",hint:"テナント"},
+{id:817,en:"valid",jp:"有効な",hint:"val(価値)がある"},
+{id:818,en:"commuter",jp:"通勤者",hint:"コミューター"},
+{id:819,en:"persuade",jp:"説得する",hint:"per(完全に) + suade(甘い) ⇒ 甘い言葉で誘う"},
+{id:820,en:"agenda",jp:"議題",hint:"アジェンダ"},
+{id:821,en:"capacity",jp:"定員",hint:"キャパシティ"},
+{id:822,en:"colleague",jp:"同僚",hint:"カリーグ"},
+{id:823,en:"cooperation",jp:"協力",hint:"コオペレーション"},
+{id:824,en:"deposit",jp:"頭金・預金",hint:"de(下に) + posit(置く) ⇒ 預ける"},
+{id:825,en:"dispose of",jp:"〜を処分する",hint:"dis(離れて) + pose(置く) ⇒ 捨てる"},
+{id:826,en:"implement",jp:"導入する",hint:"インプリメント"},
+{id:827,en:"impression",jp:"印象",hint:"インプレッション"},
+{id:828,en:"instrument",jp:"楽器",hint:"インストゥルメンタル"},
+{id:829,en:"overtime",jp:"残業",hint:"オーバータイム"},
+{id:830,en:"procedure",jp:"手続き",hint:"プロシージャ"},
+{id:831,en:"recover",jp:"取り戻す",hint:"リカバー"},
+{id:832,en:"transfer",jp:"乗り換える",hint:"トランスファー"},
+{id:833,en:"warehouse",jp:"倉庫",hint:"ware(商品) + house(家)"},
+{id:834,en:"municipal",jp:"市の",hint:"muni(義務・奉仕) ⇒ 自治体の"},
+{id:835,en:"archive",jp:"記録保管所",hint:"アーカイブ"},
+{id:836,en:"assure",jp:"保証する",hint:"as(〜へ) + sure(確かな) ⇒ 安心させる"},
+{id:837,en:"generate",jp:"生み出す",hint:"gene(生む) ⇒ 電気・利益を生む"},
+{id:838,en:"occupy",jp:"占める",hint:"oc(〜へ) + cup(つかむ) ⇒ 占領する"},
+{id:839,en:"substitute",jp:"代用品",hint:"sub(代わりの) + stitute(立つ)"},
+{id:840,en:"vacant",jp:"空いている",hint:"vac(空っぽ)の"},
+{id:841,en:"accomplish",jp:"成し遂げる",hint:"ac(〜へ) + com(完全に) + plish(満たす)"},
+{id:842,en:"briefly",jp:"手短に",hint:"ブリーフ(短い) + ly"},
+{id:843,en:"charge",jp:"担当",hint:"in charge of (〜を担当して)"},
+{id:844,en:"clarify",jp:"明らかにする",hint:"clear(クリア)にする"},
+{id:845,en:"commodity",jp:"商品・日用品",hint:"com(共に) + mod(型) ⇒ 規格品"},
+{id:846,en:"concentrate",jp:"集中する",hint:"con(共に) + center(中心) ⇒ 集中する"},
+{id:847,en:"workshop",jp:"作業場",hint:"ワークショップ"},
+{id:848,en:"venue",jp:"会場",hint:"ven(来る)場所"},
+{id:849,en:"apprentice",jp:"見習い",hint:"ap(〜へ) + prehend(つかむ) ⇒ 技術をつかむ人"},
+{id:850,en:"exposed",jp:"さらされた",hint:"ex(外へ) + pose(置く) ⇒ さらす"},
+{id:851,en:"monitor",jp:"監視する",hint:"モニター"},
+{id:852,en:"rely",jp:"頼る",hint:"リライアブル(頼れる)"},
+{id:853,en:"settle",jp:"解決する",hint:"set(置く) ⇒ 落ち着く ⇒ 解決する"},
+{id:854,en:"sophisticated",jp:"洗練された",hint:"ソフィスト(知恵者) ⇒ 高度な"},
+{id:855,en:"surroundings",jp:"環境",hint:"sur(上から) + round(回る) ⇒ 囲むもの"},
+{id:856,en:"wage",jp:"賃金",hint:"(肉体労働の)賃金"},
+{id:857,en:"adopt",jp:"採用する",hint:"ad(〜へ) + opt(選ぶ)"},
+{id:858,en:"comparable",jp:"同等の",hint:"compare(比べる) + able(できる)"},
+{id:859,en:"complicated",jp:"複雑な",hint:"コンプレックス(複雑)"},
+{id:860,en:"decade",jp:"10年間",hint:"デカ(10)"},
+{id:861,en:"ingredient",jp:"材料",hint:"in(中に) + gred(進む) ⇒ 中に入ったもの"},
+{id:862,en:"initiative",jp:"主導権",hint:"イニシアティブ"},
+{id:863,en:"multiple",jp:"複数の",hint:"マルチプル"},
+{id:864,en:"municipal",jp:"市営の",hint:"地方自治体の"},
+{id:865,en:"correspond",jp:"一致する",hint:"cor(共に) + respond(答える) ⇒ 応答し合う"},
+{id:866,en:"criticism",jp:"批判",hint:"クリティカル(批判的)"},
+{id:867,en:"laboratory",jp:"研究所",hint:"ラボ"},
+{id:868,en:"translate",jp:"翻訳する",hint:"トランスレート"},
+{id:869,en:"transportation",jp:"輸送",hint:"トランスポーテーション"},
+{id:870,en:"undergo",jp:"受ける",hint:"under(下を) + go(行く) ⇒ 経験する"},
+{id:871,en:"administration",jp:"管理部",hint:"ad(〜へ) + minister(仕える) ⇒ 運営"},
+{id:872,en:"admit",jp:"認める",hint:"アドミッション(入場許可)"},
+{id:873,en:"approval",jp:"承認",hint:"アプルーバル"},
+{id:874,en:"component",jp:"部品",hint:"コンポーネント"},
+{id:875,en:"conclude",jp:"結論を出す",hint:"con(完全に) + clude(閉じる) ⇒ 終わらせる"},
+{id:876,en:"destination",jp:"目的地",hint:"デスティネーション"},
+{id:877,en:"discard",jp:"捨てる",hint:"dis(離れて) + card(カード) ⇒ カードを捨てる"},
+{id:878,en:"amenity",jp:"アメニティ",hint:"アメニティ"},
+{id:879,en:"authorization",jp:"許可",hint:"オーソライズ(公認)"},
+{id:880,en:"cafeteria",jp:"社員食堂",hint:"カフェテリア"},
+{id:881,en:"colleague",jp:"同僚",hint:"カリーグ"},
+{id:882,en:"commence",jp:"始まる",hint:"com(共に) + init(行く) ⇒ 開始する"},
+{id:883,en:"device",jp:"装置",hint:"デバイス"},
+{id:884,en:"register",jp:"登録する",hint:"レジスター"},
+{id:885,en:"specific",jp:"具体的な",hint:"スペック(仕様) ⇒ 具体的な"},
+{id:886,en:"transaction",jp:"取引",hint:"trans(超えて) + act(行う) ⇒ トランザクション"},
+{id:887,en:"coincidence",jp:"偶然の一致",hint:"co(共に) + in(中へ) + cide(落ちる) ⇒ 同時に起こる"},
+{id:888,en:"confirm",jp:"確認する",hint:"コンファーム"},
+{id:889,en:"consequently",jp:"その結果",hint:"consequence(結果) + ly"},
+{id:890,en:"diverse",jp:"多様な",hint:"di(離れて) + vers(向く) ⇒ 別々を向いた ⇒ ダイバーシティ"},
+{id:891,en:"expenditure",jp:"支出",hint:"expense(費用)と同語源"},
+{id:892,en:"investigate",jp:"調査する",hint:"in(中へ) + vestigate(足跡) ⇒ 追跡調査"},
+{id:893,en:"invoice",jp:"請求書",hint:"インボイス"},
+{id:894,en:"machinery",jp:"機械類",hint:"マシン"},
+{id:895,en:"manufacturer",jp:"製造業者",hint:"メーカー"},
+{id:896,en:"participant",jp:"参加者",hint:"participate(参加する)人"},
+{id:897,en:"itinerary",jp:"旅程表",hint:"itiner(旅) ⇒ アイ旅程ナリー"},
+{id:898,en:"modify",jp:"修正する",hint:"mode(型) + fy(化する) ⇒ 形を変える"},
+{id:899,en:"possess",jp:"持つ",hint:"ポゼッション(所有)"},
+{id:900,en:"prior",jp:"前の",hint:"プライオリティ(優先)"},
+{id:901,en:"productive",jp:"生産的な",hint:"プロダクティブ"},
+{id:902,en:"promote",jp:"促進する",hint:"プロモート"},
+{id:903,en:"reservation",jp:"予約",hint:"リザーブ"},
+{id:904,en:"resignation",jp:"辞職",hint:"resign(辞める)の名詞"},
+{id:905,en:"allowance",jp:"手当",hint:"allow(許す) ⇒ 割り当て・お小遣い"},
+{id:906,en:"auditor",jp:"会計検査官",hint:"audit(聞く) + or(人) ⇒ 聴聞する人"},
+{id:907,en:"excursion",jp:"小旅行",hint:"ex(外へ) + cur(走る) ⇒ 遠足"},
+{id:908,en:"extract",jp:"抽出する",hint:"ex(外へ) + tract(引く) ⇒ エキス"},
+{id:909,en:"flexible",jp:"柔軟な",hint:"flex(曲がる) + ible(できる)"},
+{id:910,en:"precise",jp:"正確な",hint:"pre(前に) + cise(切る) ⇒ 寸分違わず切った"},
+{id:911,en:"attribute",jp:"〜のせいにする",hint:"at(〜へ) + tribute(与える) ⇒ 属性"},
+{id:912,en:"fluctuate",jp:"変動する",hint:"flu(流れる) ⇒ 波のように動く"},
+{id:913,en:"prohibit",jp:"禁止する",hint:"pro(前もって) + hibit(保つ) ⇒ 阻止する"},
+{id:914,en:"verify",jp:"検証する",hint:"veri(真実) + fy(化する)"},
+{id:915,en:"withdraw",jp:"撤回する",hint:"with(後ろへ) + draw(引く) ⇒ 引っ込める"},
+{id:916,en:"worthwhile",jp:"価値がある",hint:"worth(価値) + while(時間) ⇒ 時間をかける価値がある"},
+{id:917,en:"accumulate",jp:"蓄積する",hint:"ac(〜へ) + cumulate(積む)"},
+{id:918,en:"compromise",jp:"妥協する",hint:"com(共に) + promise(約束) ⇒ 互いに譲歩"},
+{id:919,en:"confidential",jp:"機密の",hint:"confide(信頼する) ⇒ 信頼できる人にしか見せない"},
+{id:920,en:"disruption",jp:"混乱",hint:"dis(バラバラに) + rupt(壊れる)"},
+{id:921,en:"assume",jp:"思う・引き受ける",hint:"as(〜へ) + sume(取る) ⇒ 態度をとる、仮定する"},
+{id:922,en:"boost",jp:"高める",hint:"ブースト(増幅)させる"},
+{id:923,en:"confidential",jp:"秘密の",hint:"コンフィデンシャル"},
+{id:924,en:"constraint",jp:"制約",hint:"con(共に) + strain(縛る)"},
+{id:925,en:"distinguish",jp:"際立たせる",hint:"di(離れて) + stingu(刺す) ⇒ 区別する"},
+{id:926,en:"dominate",jp:"支配する",hint:"domin(主人) ⇒ ドミネーション"},
+{id:927,en:"impose",jp:"課す",hint:"im(上に) + pose(置く) ⇒ 押し付ける"},
+{id:928,en:"persist",jp:"根強く続ける",hint:"per(通して) + sist(立つ) ⇒ 固執する"},
+{id:929,en:"pivotal",jp:"重要な",hint:"pivot(回転軸)となる ⇒ 中心的な"},
+{id:930,en:"prominent",jp:"有名な",hint:"pro(前へ) + min(突き出る) ⇒ 目立つ"},
+{id:931,en:"remote",jp:"わずかな・遠くの",hint:"リモート"},
+{id:932,en:"restricted",jp:"制限された",hint:"re(後ろへ) + strict(縛る)"},
+{id:933,en:"terminate",jp:"打ち切る",hint:"ターミネーター(終わらせる人)"},
+{id:934,en:"verify",jp:"検証する",hint:"ベリファイ"},
+{id:935,en:"adjacent",jp:"隣接した",hint:"ad(〜へ) + jacent(横たわる)"},
+{id:936,en:"allocate",jp:"割り当てる",hint:"ad(〜へ) + locate(置く)"},
+{id:937,en:"integral",jp:"不可欠な",hint:"integer(完全体) ⇒ 欠けてはならない"},
+{id:938,en:"unprecedented",jp:"前例のない",hint:"un(ない) + pre(前) + cede(行く)"},
+{id:939,en:"adverse",jp:"不利な",hint:"ad(〜へ) + verse(向く) ⇒ 逆らう"},
+{id:940,en:"consent",jp:"同意",hint:"con(共に) + sent(感じる) ⇒ コンセント"},
+{id:941,en:"contradict",jp:"矛盾する",hint:"contra(反対に) + dict(言う)"},
+{id:942,en:"deficit",jp:"赤字",hint:"de(欠ける) + fic(作る) ⇒ 不足"},
+{id:943,en:"derive",jp:"得る",hint:"de(川から) + rive(流れる) ⇒ 由来する"},
+{id:944,en:"detect",jp:"感知する",hint:"探偵(detective)がすること"},
+{id:945,en:"dimension",jp:"寸法",hint:"ディメンション(次元)"},
+{id:946,en:"discipline",jp:"自制・規律",hint:"disciple(弟子) ⇒ 弟子へのしつけ"},
+{id:947,en:"dispute",jp:"論争",hint:"dis(離れて) + pute(考える) ⇒ 意見が分かれる"},
+{id:948,en:"distinct",jp:"はっきり区別できる",hint:"di(離れて) + stinct(刺す) ⇒ 際立った"},
+{id:949,en:"domain",jp:"領域",hint:"ドメイン"},
+{id:950,en:"eliminate",jp:"削減する",hint:"e(外へ) + limin(境界) ⇒ 境界の外に出す"},
+{id:951,en:"eventually",jp:"ようやく",hint:"event(出来事)の結果として"},
+{id:952,en:"fluctuate",jp:"変動する",hint:"flu(流れる) ⇒ 定まらない"},
+{id:953,en:"highlight",jp:"明らかにする",hint:"ハイライト(強調)"},
+{id:954,en:"investigate",jp:"詳しく調べる",hint:"インベスティゲーション"},
+{id:955,en:"markedly",jp:"著しく",hint:"mark(印)が付くほど"},
+{id:956,en:"mature",jp:"成熟した",hint:"マチュア"},
+{id:957,en:"moderately",jp:"少し",hint:"moderate(適度な) + ly"},
+{id:958,en:"perspective",jp:"観点",hint:"パースペクティブ"},
+{id:959,en:"preserve",jp:"守る",hint:"pre(前もって) + serv(保つ) ⇒ 保存する"},
+{id:960,en:"prestigious",jp:"名誉ある",hint:"prestige(名声)のある"},
+{id:961,en:"principal",jp:"主要な",hint:"prince(第一の) ⇒ 校長、元金"},
+{id:962,en:"prospect",jp:"可能性",hint:"pro(前へ) + spect(見る) ⇒ 展望"},
+{id:963,en:"reflect",jp:"映す",hint:"re(再び) + flect(曲げる) ⇒ 反射する"},
+{id:964,en:"reform",jp:"改革",hint:"リフォーム"},
+{id:965,en:"reinforce",jp:"強調する",hint:"re(再び) + in(中へ) + force(力) ⇒ 補強する"},
+{id:966,en:"revolution",jp:"革命",hint:"レボリューション"},
+{id:967,en:"trace",jp:"跡をたどる",hint:"トレースする"},
+{id:968,en:"undergo",jp:"経験する",hint:"under(下を) + go(行く) ⇒ くぐる"},
+{id:969,en:"undertake",jp:"引き受ける",hint:"under(下で) + take(支える)"},
+{id:970,en:"utility",jp:"公共料金",hint:"use(使う) + ility(性質) ⇒ 有用性"},
+{id:971,en:"venture",jp:"ベンチャー企業",hint:"ad(〜へ) + venture(冒険) ⇒ 投機的事業"},
+{id:972,en:"prolonged",jp:"長時間にわたる",hint:"pro(前へ) + long(長く) + ed"},
+{id:973,en:"stimulate",jp:"活性化する",hint:"スティミュラス(刺激)を与える"},
+{id:974,en:"accomplish",jp:"なし遂げる",hint:"アコンプリッシュ"},
+{id:975,en:"activate",jp:"始動させる",hint:"アクティベート"},
+{id:976,en:"caution",jp:"注意",hint:"コーション"},
+{id:977,en:"collide",jp:"衝突する",hint:"col(共に) + lide(打つ) ⇒ ぶつかる"},
+{id:978,en:"consecutive",jp:"連続した",hint:"con(共に) + sec(続く) ⇒ 途切れず続く"},
+{id:979,en:"detach",jp:"取り外す",hint:"de(離れて) + tach(杭) ⇒ アタッチ(attach)の逆"},
+{id:980,en:"dilute",jp:"薄める",hint:"di(離れて) + lute(洗う) ⇒ 洗って薄める"},
+{id:981,en:"disrupt",jp:"乱す",hint:"dis(バラバラに) + rupt(壊れる) ⇒ 崩壊・混乱"},
+{id:982,en:"emerge",jp:"明らかになる",hint:"e(外へ) + merge(沈む) ⇒ 水から顔を出す"},
+{id:983,en:"encounter",jp:"直面する",hint:"en(中で) + counter(対抗) ⇒ 出くわす"},
+{id:984,en:"exaggerate",jp:"大げさに言う",hint:"ex(外へ) + agger(積み上げる) ⇒ 誇張する"},
+{id:985,en:"interrupt",jp:"割り込む",hint:"inter(間に) + rupt(壊れる) ⇒ 邪魔する"},
+{id:986,en:"pursue",jp:"追求する",hint:"pur(前に) + sue(追う)"},
+{id:987,en:"react",jp:"反応する",hint:"re(返し) + act(行動) ⇒ リアクション"},
+{id:988,en:"statistics",jp:"統計",hint:"スタティスティクス"},
+{id:989,en:"incentive",jp:"動機付け",hint:"in(中へ) + cent(歌う) ⇒ 励ます歌"},
+{id:990,en:"initiate",jp:"始める",hint:"initial(最初の) ⇒ イニシアチブ"},
+];
+// --- END PART 3 ---
+// --- START PART 4 (Integration & App Logic) ---
+
+// Combine all data parts
+const rawData = [
+  ...dataPart1,
+  ...dataPart2,
+  ...dataPart3
+];
+
+// Verify sort order
+rawData.sort((a, b) => a.id - b.id);
+
+// --- APP LOGIC ---
+const STORAGE_KEY = 'toeic_990_ultimate_v7';
+let weakIDs = [], currentQuestions = [], currentIndex = 0, score = 0, isWeakMode = false;
+
+function init() {
+  loadWeakData();
+  updateWeakUI();
+}
+
+function loadWeakData() {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if(saved) weakIDs = JSON.parse(saved);
+}
+
+function saveWeakData() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(weakIDs));
+  updateWeakUI();
+}
+
+function updateWeakUI() {
+  document.getElementById('weak-count').innerText = weakIDs.length;
+}
+
+// Navigation
+function showScreen(id) {
+  ['home-screen', 'level-screen', 'quiz-screen', 'result-screen', 'list-screen', 'search-screen'].forEach(s => {
+    document.getElementById(s).classList.add('hidden');
+  });
+  document.getElementById(id).classList.remove('hidden');
+}
+
+function goHome() {
+  showScreen('home-screen');
+  updateWeakUI();
+}
+
+// --- SEARCH FUNCTION ---
+function showSearch() {
+  showScreen('search-screen');
+  document.getElementById('search-input').value = "";
+  renderSearchResults(rawData); // Show all initially
+}
+
+document.getElementById('search-input').addEventListener('input', (e) => {
+  const term = e.target.value.toLowerCase().trim();
+  if(!term) {
+    renderSearchResults(rawData);
+    return;
+  }
+  const hits = rawData.filter(d => 
+    d.en.toLowerCase().includes(term) || d.jp.includes(term)
+  );
+  renderSearchResults(hits);
+});
+
+function renderSearchResults(list) {
+  const div = document.getElementById('search-results');
+  div.innerHTML = "";
+  
+  if(list.length === 0) {
+    div.innerHTML = "<div style='text-align:center; padding:20px; color:#94a3b8;'>見つかりませんでした</div>";
+    return;
+  }
+  
+  // Show max 100 to avoid lag
+  const displayList = list.slice(0, 100);
+  
+  displayList.forEach(d => {
+    const item = document.createElement('div');
+    item.className = 'list-item';
+    item.innerHTML = `
+      <div class="list-head">
+        <span class="list-en">${d.en}</span>
+        <span class="list-id">No.${d.id}</span>
+      </div>
+      <div class="list-jp">${d.jp}</div>
+      <div class="list-hint">${d.hint ? "💡 "+d.hint : ""}</div>
+    `;
+    div.appendChild(item);
+  });
+}
+
+// --- QUIZ FUNCTIONS ---
+
+function showLevels(count) {
+  showScreen('level-screen');
+  const list = document.getElementById('level-list');
+  list.innerHTML = "";
+  
+  const BATCH = 50;
+  const maxId = rawData[rawData.length-1].id;
+  const num = Math.ceil(maxId/BATCH);
+  
+  for(let i=0; i<num; i++) {
+    const s = i*BATCH+1, e = Math.min((i+1)*BATCH, maxId);
+    const d = document.createElement('div');
+    d.className = 'menu-btn'; // Recycle menu-btn style for grid
+    d.style.padding = "15px";
+    d.innerHTML = `<span style="font-weight:bold; color:var(--primary);">Lv.${i+1}</span><br><span style="font-size:0.85rem; color:#64748b;">No.${s}-${e}</span>`;
+    d.onclick = () => startQuiz(s, e, count);
+    list.appendChild(d);
+  }
+}
+
+function startQuiz(s, e, count) {
+  isWeakMode = false;
+  let pool = rawData.filter(d => d.id >= s && d.id <= e);
+  if(!pool.length) return alert("データがありません");
+  pool = shuffle(pool);
+  currentQuestions = pool.slice(0, count);
+  startSeq();
+}
+
+function startRandom() {
+  isWeakMode = false;
+  let pool = shuffle([...rawData]);
+  currentQuestions = pool.slice(0, 50);
+  startSeq();
+}
+
+function startWeakMode() {
+  if(!weakIDs.length) return alert("苦手単語はありません！");
+  isWeakMode = true;
+  let pool = rawData.filter(d => weakIDs.includes(d.id));
+  currentQuestions = shuffle(pool);
+  startSeq();
+}
+
+function startSeq() {
+  currentIndex = 0;
+  score = 0;
+  showScreen('quiz-screen');
+  showQuestion();
+}
+
+function showQuestion() {
+  const q = currentQuestions[currentIndex];
+  document.getElementById('progress').innerText = `${currentIndex+1} / ${currentQuestions.length}`;
+  document.getElementById('q-id').innerText = `No.${q.id}`;
+  document.getElementById('q-text').innerText = q.en;
+  
+  // Reset Hint
+  document.getElementById('hint-content').style.display = 'none';
+  document.getElementById('hint-btn').style.display = 'inline-flex';
+  
+  // Set Hint Content
+  const hintContent = q.hint ? q.hint : "（ヒントはありません）";
+  document.getElementById('hint-content').innerHTML = hintContent.replace(/\n/g, '<br>');
+  
+  // Reset Feedback
+  document.getElementById('feedback').style.display = 'none';
+  const con = document.getElementById('options');
+  con.innerHTML = "";
+  
+  // Generate Options (Ensure distinct meanings)
+  let opts = [q];
+  let distPool = rawData.filter(d => d.id !== q.id && d.jp !== q.jp && d.en !== q.en);
+  
+  // Attempt to pick distractors from nearby IDs for similar difficulty
+  let nearDist = distPool.filter(d => Math.abs(d.id - q.id) < 150);
+  if(nearDist.length > 10) distPool = nearDist;
+  
+  opts = opts.concat(shuffle(distPool).slice(0, 3));
+  opts = shuffle(opts);
+  
+  opts.forEach(o => {
+    const b = document.createElement('button');
+    b.className = 'btn';
+    b.innerText = o.jp;
+    b.onclick = () => check(b, o, q);
+    con.appendChild(b);
+  });
+}
+
+function toggleHint() {
+  const box = document.getElementById('hint-content');
+  const btn = document.getElementById('hint-btn');
+  if(box.style.display === 'block') {
+    box.style.display = 'none';
+  } else {
+    box.style.display = 'block';
+    btn.style.display = 'none';
+  }
+}
+
+function check(btn, sel, cor) {
+  // Disable all buttons
+  document.querySelectorAll('#options .btn').forEach(b => b.disabled = true);
+  document.getElementById('hint-btn').style.display = 'none';
+  
+  const isCor = sel.id === cor.id;
+  const msg = document.getElementById('fb-msg');
+  const correctText = document.getElementById('fb-correct');
+  const hintText = document.getElementById('fb-hint');
+  
+  if(isCor) {
+    btn.classList.add('correct');
+    score++;
+    msg.innerText = "正解！🎉";
+    msg.style.color = "var(--correct)";
+    if(weakIDs.includes(cor.id)) removeFromWeak(cor.id);
+  } else {
+    btn.classList.add('wrong');
+    msg.innerText = "残念... 😢";
+    msg.style.color = "var(--wrong)";
+    addToWeak(cor.id);
+    
+    // Highlight correct answer
+    document.querySelectorAll('#options .btn').forEach(b => {
+      if(b.innerText === cor.jp) b.classList.add('correct');
+    });
+  }
+  
+  correctText.innerText = `正解: ${cor.jp}`;
+  hintText.innerText = cor.hint ? `${cor.hint}` : "ヒントなし";
+  
+  document.getElementById('feedback').style.display = 'block';
+}
+
+function nextQ() {
+  currentIndex++;
+  if(currentIndex < currentQuestions.length) {
+    showQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  showScreen('result-screen');
+  document.getElementById('final-score').innerText = `${score}`;
+  
+  const pct = score / currentQuestions.length;
+  let txt = "";
+  if(pct === 1) txt = "完璧です！素晴らしい！🏆";
+  else if(pct >= 0.8) txt = "合格圏内です！その調子！✨";
+  else txt = "復習して、苦手をなくしましょう！💪";
+  
+  document.getElementById('result-msg').innerText = txt;
+  document.getElementById('weak-msg').innerText = isWeakMode ? `今回、苦手リストから ${score}語 を克服しました！` : "";
+}
+
+// Weak List Management
+function addToWeak(id) {
+  if(!weakIDs.includes(id)) {
+    weakIDs.push(id);
+    weakIDs.sort((a,b)=>a-b);
+    saveWeakData();
+  }
+}
+
+function removeFromWeak(id) {
+  weakIDs = weakIDs.filter(w => w !== id);
+  saveWeakData();
+}
+
+function showList(type) {
+  // If type is 'weak', show weak list. If not specified (or search), we handle search separately.
+  if(!weakIDs.length) return alert("現在、苦手単語はありません。");
+  showScreen('list-screen');
+  const con = document.getElementById('list-content');
+  con.innerHTML = "";
+  
+  const list = rawData.filter(d => weakIDs.includes(d.id));
+  list.forEach(d => {
+    const div = document.createElement('div');
+    div.className = 'list-item';
+    div.innerHTML = `
+      <div class="list-head">
+        <span class="list-en" style="color:#dc2626;">${d.en}</span>
+        <span class="list-id">No.${d.id}</span>
+      </div>
+      <div class="list-jp">${d.jp}</div>
+      <div class="list-hint">${d.hint ? "💡 "+d.hint : ""}</div>
+    `;
+    con.appendChild(div);
+  });
+}
+
+function shuffle(a) {
+  let m = a.length, t, i;
+  while (m) {
+    i = Math.floor(Math.random() * m--);
+    t = a[m];
+    a[m] = a[i];
+    a[i] = t;
+  }
+  return a;
+}
+
+// Start
+init();
+</script>
+</body>
+</html>
